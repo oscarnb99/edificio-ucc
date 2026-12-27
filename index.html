@@ -239,11 +239,11 @@ function mover(antes, eraSel, eraAb, arriba) {
 function tocar(k) { ir('depto', k); }
 function aCarmen(escribir) { EL.direccion = 'carmen'; pest = 'chat'; ir('depto', 'direccion', 0, 1); if (escribir || !chico()) $('txt').focus({preventScroll:true}); }
 function abrirPersona(k, id) { EL[k] = id; ir('depto', k, 0, 1); pest = 'chat'; pintar(); }
-async function cerrar(e) {
-  if (!abierto || cerrando) return; const a = e?.currentTarget === $('velo') ? 'edificio' : 'depto'; // tocar fuera vuelve al edificio entero
-  $('txt').blur(); if (!chico() || quieto) return ir(a, a === 'depto' ? sel : '');
+async function cerrar() { // la X, tocar fuera o Escape: siempre al edificio entero
+  if (!abierto || cerrando) return;
+  $('txt').blur(); if (!chico() || quieto) return ir('edificio');
   cerrando = 1; const f = {fill:'both', easing:'cubic-bezier(.5,0,.75,.4)'}, an = [anima($('v-depto'), [{transform:'none'}, {transform:'translateY(100%)'}], 260, 0, f), anima($('velo'), [{opacity:1}, {opacity:0}], 260, 0, f)];
-  await espera(255); cerrando = 0; if (abierto) { ir(a, a === 'depto' ? sel : ''); if (a === 'depto') anima($('v-depto'), [{transform:'translateY(100%)'}, {transform:'none'}], 340); } an.forEach(x => x?.cancel());
+  await espera(255); cerrando = 0; if (abierto) ir('edificio'); an.forEach(x => x?.cancel());
 }
 $('cerrar').onclick = $('velo').onclick = cerrar; document.addEventListener('keydown', e => { if (e.key === 'Escape' && chico()) cerrar(); });
 function verDatos(k) { ir('depto', k, 0, 1); pest = 'datos'; pintar(); }

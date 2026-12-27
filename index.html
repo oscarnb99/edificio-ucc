@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><base target="_blank">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Edificio UCC</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#112838">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Edificio UCC"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-180.png">
@@ -568,6 +568,20 @@ if (avPuede) {
   // si el móvil renueva su buzón, se vuelve a apuntar solo
   if (avLee() && Notification.permission === 'granted') { AV.si = true; verAvisos(); avReg().then(async r => { const s = await r.pushManager.getSubscription(); if (!s || s.endpoint.slice(-40) !== avLee()) await avApunta(r); }).catch(nada); }
 }
+// La app se pone al día sola: si hay una versión nueva y no estás a medias de nada, se recarga
+const VERSION = 'c766e5ebbbaa', ocupado = () => !!(enCurso || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
+let mirando = 0, hayNueva = '';
+async function miraVersion() {
+  if (mirando || document.hidden) return; mirando = 1;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}), v = r.ok ? (await r.json()).v : ''; hayNueva = /^[0-9a-f]{12}$/.test(v) && v !== VERSION ? v : '';
+    if (hayNueva && !ocupado()) { let n = 0; try { const [a, b] = (sessionStorage.uccVersion || '').split(':'); n = a === v ? +b : 0; sessionStorage.uccVersion = v + ':' + (n + 1); } catch { n = 9; }
+      if (n < 3) { await fetch('./', {cache:'reload'}); location.reload(); } } // como mucho tres intentos por versión
+  } catch {} mirando = 0;
+}
+document.addEventListener('visibilitychange', miraVersion); setInterval(miraVersion, 120000); setTimeout(miraVersion, 1500);
+$('uso').append(el('p', 'peq', 'Versión de la app: 27 de diciembre a las 14:14'));
+
 $('pausa').onclick = async () => { const b = $('pausa'), e = b.lastElementChild; b.disabled = true; e.textContent = '…'; try { const r = await srv('pausarEdificio', !pulso.parada); pulso.parada = r.parada; fallo = ''; } catch (x) { fallo = errF(x); } pintar(); };
 const tapar = si => { $('todo').classList.toggle('oculto', si); $('ocultar').setAttribute('aria-pressed', si); $('ocultar').lastElementChild.textContent = si ? 'Sí' : 'No'; try { localStorage.ucc = si ? '1' : ''; } catch {} };
 $('ocultar').onclick = () => tapar(!$('todo').classList.contains('oculto')); let guardado = ''; try { guardado = localStorage.ucc; } catch {} tapar(guardado === '1');

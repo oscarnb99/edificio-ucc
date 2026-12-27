@@ -1,7 +1,10 @@
-// Recibe los avisos de la oficina y los enseña. No guarda nada.
+// Recibe los avisos de la oficina y los enseña. No guarda nada en el móvil.
 const PLANTA = /^[a-z]{3,20}$/;
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+let cambio = false; // si sustituye a otro anterior, recarga la app para que no siga con la copia vieja
+self.addEventListener('install', () => { cambio = !!self.registration.active; self.skipWaiting(); });
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim().then(async () => { if (!cambio) return; for (const c of await self.clients.matchAll({type:'window'})) c.navigate(c.url).catch(() => {}); })));
+// La página se pide siempre a internet, nunca a la copia guardada en el móvil
+self.addEventListener('fetch', e => { if (e.request.mode === 'navigate') e.respondWith(fetch(e.request.url, {cache:'no-store'}).catch(() => fetch(e.request))); });
 self.addEventListener('push', e => {
   let m = {}; try { m = e.data.json(); } catch {}
   const d = PLANTA.test(m.d) ? m.d : '';

@@ -77,7 +77,7 @@ svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;str
 #nav{position:relative;z-index:2;background:var(--navy);display:flex;flex:none;gap:2px;padding:10px max(12px,env(safe-area-inset-right)) 8px 12px;border-bottom:1px solid var(--lin)}
 #nav button{flex:1;position:relative;display:grid;justify-items:center;gap:2px;min-height:54px;padding:6px 2px;border:0;border-radius:12px;background:none;color:var(--sua);font-size:13px;font-weight:500;line-height:1.2}
 #nav button[aria-current]{color:var(--navy)}#nav em{position:absolute;top:3px;left:calc(50% + 7px);min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--sky);color:var(--navy);font:700 13px/20px Poppins,sans-serif;text-align:center}
-@media(hover:hover){#nav button:not([aria-current]):hover,.fil:hover,#equipo button:not(.on):hover{background:#1c3d52}}
+@media(hover:hover){#nav button:not([aria-current]):hover,.fil:hover,#equipo button:hover{background:#1c3d52}}
 #n-edificio{display:none!important}
 .vista{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;padding:22px max(20px,env(safe-area-inset-right)) 28px 20px;display:flex;flex-direction:column;gap:20px}.vista>*{flex:none}
 .peq{font-size:14px;color:var(--sua);line-height:1.45}.oculto .priv{filter:blur(7px);user-select:none}
@@ -97,9 +97,9 @@ svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;str
 #dcab{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;align-items:center;gap:4px;padding:10px 12px 8px}
 #dcab #cerrar,#pista,#velo{display:none}#dcab button{width:44px;height:44px;border:0;border-radius:12px;background:none;display:grid;place-content:center}@media(hover:hover){#dcab button:hover{background:#1c3d52}}
 #dn{font-size:18px;line-height:1.2;outline:0}#est{font-size:14px;color:var(--sua);line-height:1.3}#est.si{color:#a9d4f0;font-weight:500}
-#equipo{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none}#equipo button{flex:1 0 auto;max-width:260px;display:grid;grid-template-columns:44px auto;gap:0 10px;align-items:center;text-align:left;min-height:50px;padding:6px 14px 6px 8px;border:1px solid var(--lin);border-radius:14px;background:none;line-height:1.2}
-#equipo i{grid-row:span 2;width:44px;height:44px}#equipo b{font-weight:700;font-size:15px}#equipo span{font-size:13px;color:var(--sua);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#equipo .on{background:#fff;border-color:#fff;color:var(--navy)}#equipo .on span{color:var(--mid)}#equipo .tr i{animation:pto 1.1s infinite}
+#equipo{display:flex;align-items:center;gap:12px;padding:2px 20px 12px}#equipo p{flex:1;font-size:14px;line-height:1.4;color:var(--sua);margin:0}#equipo button{flex:none;min-height:44px;padding:4px 14px;border:1px solid var(--lin);border-radius:99px;background:none;font-size:13.5px}
+#equipo .caras{display:flex;flex:none}#equipo i{width:38px;height:38px;border:2px solid var(--navy);border-radius:50%}#equipo i+i{margin-left:-12px}
+#equipo.tr i{animation:pto 1.1s infinite}
 #tabs{display:flex;margin:0 16px;border-bottom:1px solid var(--lin)}#tabs button{flex:1;min-height:44px;border:0;background:none;color:var(--sua);font-size:15px;font-weight:500;border-bottom:3px solid transparent}#tabs button[aria-pressed=true]{color:#fff;border-color:var(--sky)}
 #v-depto>.sc{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px;position:relative}
 #chat{display:flex;flex-direction:column;gap:12px}#chat>*{flex:none}#chat .yo,#chat .of{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5;border-radius:16px;padding:11px 14px}
@@ -120,7 +120,7 @@ svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;str
 #fich .it select{width:auto;max-width:calc(100% - 28px);margin:0 14px 13px;min-height:44px;padding:8px 10px;font-size:16px;background:var(--navy);color:#fff}#fich .dice{background:#0c1e2b;border-radius:12px;padding:11px 14px;font-size:15px;line-height:1.4;display:flex;gap:12px;align-items:center}#fich .dice span{flex:1}#fich .dice button{min-height:44px;border:0;background:none;color:#a9d4f0;font-weight:500;text-decoration:underline}#fich h3{margin:0}
 #orden{flex:none;border-top:1px solid var(--lin);padding:10px 0 14px;display:grid;gap:10px}
 @media(min-width:901px){.sitio #orden{padding-right:64px}.sitio #datos{padding-bottom:84px}}
-#chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scrollbar-width:none}#chips::-webkit-scrollbar,#equipo::-webkit-scrollbar{display:none}#chips button{flex:none;min-height:44px;padding:4px 15px;border:1px solid var(--sky);border-radius:99px;background:none;font-size:14px;white-space:nowrap}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scrollbar-width:none}#chips::-webkit-scrollbar{display:none}#chips button{flex:none;min-height:44px;padding:4px 15px;border:1px solid var(--sky);border-radius:99px;background:none;font-size:14px;white-space:nowrap}
 #sube{margin:0 16px;background:#1c3d52;border-radius:16px;padding:12px;display:grid;grid-template-columns:54px minmax(0,1fr) 44px;gap:10px 12px;align-items:center}#mini{width:54px;height:72px;object-fit:cover;border-radius:10px;background:var(--mid)}#sube b,#sube span{display:block;line-height:1.35}#sube b{font-size:15px}#sube span{font-size:14px;color:var(--sua)}#subX{width:44px;height:44px;border:0;border-radius:12px;background:none;display:grid;place-content:center}#subir{grid-column:1/-1}
 #barra{height:6px;border-radius:9px;background:var(--navy);margin-top:8px;overflow:hidden}#barra i{display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(0);background:var(--sky);transition:transform .4s}
 #nota{padding:0 16px}#caja{position:relative;display:flex;align-items:flex-end;margin:0 12px;padding:4px;background:#fff;color:var(--navy);border-radius:28px}#caja:focus-within{box-shadow:0 0 0 2px var(--sky)}#caja textarea{flex:1;font-size:16px;line-height:1.4;color:var(--navy);background:none;border:0;outline:0;box-shadow:none;padding:9px 4px;min-height:44px;max-height:132px;resize:none;field-sizing:content}#caja textarea::placeholder{color:#4d6b7d}
@@ -132,19 +132,19 @@ svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;str
 #chat .yo img{display:block;width:240px;max-width:100%;max-height:280px;object-fit:cover;border-radius:11px;margin:-4px -6px 6px}.voz{display:flex;align-items:center;gap:8px;min-width:210px}.voz button{width:40px;height:40px;flex:none;border:0;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-content:center}.voz .onda{display:flex;align-items:center;gap:2px;height:24px;flex:1}.onda i{opacity:.45}.onda i.ya{opacity:1;background:var(--navy)}.voz small{font-size:12.5px;font-variant-numeric:tabular-nums}#chat .dicho,#chat .est{display:block;margin-top:6px;font-size:14px}#chat .est{font-weight:500}#chat .otra{min-height:40px;margin-top:6px;padding:4px 14px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-size:14px}
 #toast{position:absolute;z-index:9;left:12px;right:12px;top:84px;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border:0;border-radius:14px;background:#fff;color:var(--navy);text-align:left;font-size:15px;font-weight:500;line-height:1.35;box-shadow:0 8px 30px #0008}#toast span{flex:1}
 .aj{display:flex;width:100%;align-items:center;gap:14px;min-height:60px;padding:10px 4px;border:0;border-bottom:1px solid var(--lin);background:none;text-align:left;font-size:16px;line-height:1.3}.aj span{flex:1}.aj small{display:block;font-size:14px;color:var(--sua)}.aj .ic{color:var(--sky)}.aj em{font-style:normal;font-weight:500;color:#a9d4f0;font-size:15px}
-@media(prefers-reduced-motion:reduce){.puntos i,#equipo .tr i,.hue{animation:none!important}*,::before,::after{transition:none!important}}
-@media(min-width:901px){#equipo{flex-wrap:wrap}#equipo button{flex:1 1 44%;max-width:none}#abajo .pide{display:none}#chips{flex-wrap:wrap;overflow:visible}}
+@media(prefers-reduced-motion:reduce){.puntos i,#equipo.tr i,.hue{animation:none!important}*,::before,::after{transition:none!important}}
+@media(min-width:901px){#abajo .pide{display:none}#chips{flex-wrap:wrap;overflow:visible}}
 @media(max-width:900px){
 #todo{display:flex;flex-direction:column}#escena,#panel{flex:1 1 0}#panel{min-height:0}
 #n-edificio{display:grid!important}#nav{order:9;border:0;border-top:1px solid var(--lin);padding:5px max(8px,env(safe-area-inset-right)) max(4px,calc(env(safe-area-inset-bottom) - 20px)) max(8px,env(safe-area-inset-left))}#nav button{min-height:46px;padding:2px 2px 0;gap:3px;align-content:start;font-size:12px}#nav button .ic{height:26px}#nav button[aria-current] span{color:#fff;font-weight:700}#nav em{top:-1px}
 .sitio #orden{padding-inline:52px 60px}.sitio #datos{padding-bottom:84px}@media(min-width:560px) and (max-width:900px){.sitio #nav{padding-inline:68px}}
 #todo:is([data-v=hoy],[data-v=equipo],[data-v=mas]) #escena{display:none}#todo[data-v=edificio] #panel{flex:none}#todo:is([data-v=depto],.sale) #panel{flex:none;overflow:visible}#todo:is([data-v=depto]:not(.abierto),.sale) #v-depto{display:flex!important;position:absolute;left:0;right:0;bottom:100%;z-index:1;background:var(--navy);border-radius:22px 22px 0 0;box-shadow:0 -10px 34px #0a1a2680;padding-top:4px}
-#todo:is([data-v=depto]:not(.abierto),.sale) :is(#chat,#datos,#orden,#tabs){display:none}#todo:is([data-v=depto]:not(.abierto),.sale) #pista{display:block;padding:0 16px 14px;font-size:14.5px;line-height:1.45;color:#dbe8f1}#todo:not(.abierto) #equipo button{border-color:var(--sky)}
+#todo:is([data-v=depto]:not(.abierto),.sale) :is(#chat,#datos,#orden,#tabs){display:none}#todo:is([data-v=depto]:not(.abierto),.sale) #pista{display:block;padding:0 16px 14px;font-size:14.5px;line-height:1.45;color:#dbe8f1}
 #todo.abierto #velo{display:block;position:fixed;inset:0;z-index:7;background:#0a1a26b3}#todo.abierto #v-depto{position:fixed;z-index:8;left:0;right:0;top:calc(max(14px,env(safe-area-inset-top)) + 34px);bottom:0;border-radius:22px 22px 0 0;background:var(--navy);box-shadow:0 -10px 40px #0009}
 #todo.abierto #dcab{grid-template-columns:minmax(0,1fr) 44px;padding:14px 12px 8px 20px}#todo.abierto :is(#atras,#ant,#sig){display:none}#todo.abierto #dcab #cerrar{display:grid;background:#1c3d52}#todo.abierto #orden{padding-bottom:max(10px,calc(env(safe-area-inset-bottom) - 12px))}#todo.abierto #toast{z-index:10}
 #todo[data-v=depto] :is(#cab,#abajo){display:none}
 .vista{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
-#equipo button{flex-grow:0}#cab{left:12px;top:max(12px,env(safe-area-inset-top))}#abajo{left:12px;right:12px;bottom:12px}#et button{padding:5px 9px}#volver{display:none}
+#cab{left:12px;top:max(12px,env(safe-area-inset-top))}#abajo{left:12px;right:12px;bottom:12px}#et button{padding:5px 9px}#volver{display:none}
 #toast{top:max(10px,env(safe-area-inset-top))}#todo:is([data-v=edificio],[data-v=depto]) #toast{position:fixed}}
 @media(max-width:900px) and (max-height:480px){#todo.abierto #v-depto{top:0;border-radius:0}#chips{display:none}}
 @media(min-width:901px) and (max-height:860px){#chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--sky) transparent;padding-bottom:4px}#chips::-webkit-scrollbar{display:block;height:6px}#chips::-webkit-scrollbar-thumb{background:var(--sky);border-radius:9px}}
@@ -171,7 +171,7 @@ svg.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;str
   <div class="blo" id="uso"><h3>Uso de hoy</h3><div class="usoB"><i></i></div><p class="peq" id="pie"></p></div></section>
  <section class="vista" id="v-depto" hidden>
   <div id="dcab"><button id="atras" aria-label="Volver" data-i="izq"></button><div><h2 id="dn" tabindex="-1"></h2><p id="est"></p></div><button id="ant" aria-label="Departamento anterior" data-i="sube"></button><button id="sig" aria-label="Departamento siguiente" data-i="baja"></button><button id="cerrar" aria-label="Cerrar la conversación" data-i="x"></button></div>
-  <div id="equipo" role="group" aria-label="Elige a quién se lo pides"></div>
+  <div id="equipo" role="status"></div>
   <p id="pista" class="peq">Toca a alguien para hablar</p>
   <div id="tabs"><button data-t="chat" aria-pressed="true">Conversación</button><button data-t="datos" aria-pressed="false">Datos</button></div>
   <div id="chat" class="sc priv" role="log" aria-live="polite"></div>
@@ -218,7 +218,8 @@ let tSale, cerrando = 0;
 function ir(v, k, sinHistoria, abrir) {
   const hoja = $('v-depto'), arriba = hoja.hidden ? 0 : hoja.getBoundingClientRect().top, eraAb = abierto, eraSel = sel; clearTimeout(tSale); $('todo').classList.remove('sale');
   if (v === 'edificio' && !chico()) v = 'hoy';
-  const antes = vista, ab = v === 'depto' && !!abrir, cambia = v !== vista || (v === 'depto' && !!k && k !== sel) || ab !== abierto; abierto = ab; if (cambia && v === 'depto' && k && (antes !== 'depto' || k !== sel)) { const c = chat(k); c.vivo = NU.has(k); c.v++; } if (v === 'depto' && antes !== 'depto' && antes) desde = antes;
+  if (vista === 'depto' && (v !== 'depto' || (k && k !== sel))) { EL[sel] = ''; FIJO[sel] = 0; } // al salir, vuelve a decidir el responsable
+  const antes = vista, ab = v === 'depto' && (!!abrir || chico()), cambia = v !== vista || (v === 'depto' && !!k && k !== sel) || ab !== abierto; abierto = ab; if (cambia && v === 'depto' && k && (antes !== 'depto' || k !== sel)) { const c = chat(k); c.vivo = NU.has(k); c.v++; } if (v === 'depto' && antes !== 'depto' && antes) desde = antes;
   ultimoUso = Date.now(); vista = v; if (k) { if (k !== sel) pest = 'chat'; sel = k; } $('todo').dataset.v = v; $('todo').classList.toggle('abierto', ab);
   for (const x of ['hoy','equipo','mas','depto']) $('v-' + x).hidden = x !== v;
   if (cambia && !sinHistoria) try { google.script.history.push({v, k:v === 'depto' ? sel : '', a:ab}, v === 'depto' ? {planta:sel} : {}); } catch {}
@@ -229,16 +230,17 @@ function ir(v, k, sinHistoria, abrir) {
 function mover(antes, eraSel, eraAb, arriba) {
   const hoja = $('v-depto'), v = vista, piso = Math.sign(ORDEN.indexOf(sel) - ORDEN.indexOf(eraSel)) * 26, lado = Math.sign(NAV.findIndex(n => n[0] === v) - NAV.findIndex(n => n[0] === antes)) * 30;
   if (v === 'depto' && chico()) {
-    if (abierto && !eraAb) { const y = hoja.getBoundingClientRect().top; anima(hoja, [{transform:`translateY(${(arriba || innerHeight) - y}px)`}, {transform:'none'}], 460); anima($('velo'), [{opacity:0}, {opacity:1}], 320); entra([$('chat'), $('datos'), $('orden')], 0, 18); }
+    if (abierto && !eraAb) { const y = hoja.getBoundingClientRect().top; anima(hoja, [{transform:`translateY(${(arriba || innerHeight) - y}px)`}, {transform:'none'}], 460, antes === 'edificio' ? 380 : 0); anima($('velo'), [{opacity:0}, {opacity:1}], 320, antes === 'edificio' ? 380 : 0); entra([$('chat'), $('datos'), $('orden')], 0, 18); }
     else if (antes !== 'depto') { anima(hoja, [{transform:'translateY(100%)'}, {transform:'none'}], 460, 120); entra($('equipo').children, 0, 14); }
     else if (sel !== eraSel) { entra([$('dn'), $('est')], 0, piso); entra($('equipo').children, 0, piso); }
   } else if (v === 'depto') { if (antes !== 'depto') entra(hoja.children, 30, 0); else if (sel !== eraSel) { entra([$('dn'), $('est')], 0, piso); entra([$('equipo'), $('tabs'), $('chat'), $('datos'), $('orden')], 0, piso); } }
   else if (v === 'edificio') { if (antes === 'depto' && !eraAb && !quieto) { $('todo').classList.add('sale'); anima(hoja, [{transform:'none'}, {transform:'translateY(100%)'}], 300, 0, {fill:'both', easing:'cubic-bezier(.5,0,.8,.4)'}); tSale = setTimeout(() => { $('todo').classList.remove('sale'); hoja.getAnimations().forEach(a => a.cancel()); }, 300); } else if (antes !== 'depto') anima($('escena'), [{opacity:0}, {opacity:1}], 420); entra([$('cab'), ...$('abajo').children], 0, 16); }
   else entra(v === 'equipo' ? [...$('v-equipo').children].slice(0, 2).concat([...$('gente').children]) : $('v-' + v).children, antes === 'depto' ? -30 : lado, 0);
 }
-function tocar(k) { ir('depto', k); }
-function aCarmen(escribir) { EL.direccion = 'carmen'; pest = 'chat'; ir('depto', 'direccion', 0, 1); if (escribir || !chico()) $('txt').focus({preventScroll:true}); }
-function abrirPersona(k, id) { EL[k] = id; ir('depto', k, 0, 1); pest = 'chat'; pintar(); }
+const FIJO = {}; // solo cuando entras a hablar con alguien en concreto desde Equipo o Carmen
+function tocar(k) { ir('depto', k, 0, 1); }
+function aCarmen(escribir) { EL.direccion = 'carmen'; FIJO.direccion = 1; pest = 'chat'; ir('depto', 'direccion', 0, 1); if (escribir || !chico()) $('txt').focus({preventScroll:true}); }
+function abrirPersona(k, id) { if (vista === 'depto' && sel !== k) ir('depto', k, 0, 1); EL[k] = id; FIJO[k] = 1; ir('depto', k, 0, 1); pest = 'chat'; pintar(); }
 async function cerrar() { // la X, tocar fuera o Escape: siempre al edificio entero
   if (!abierto || cerrando) return;
   $('txt').blur(); if (!chico() || quieto) return ir('edificio');
@@ -413,7 +415,9 @@ function sello(m, marca) { const s = el('span', 'hr' + (marca === 2 ? ' leido' :
 function verChat() {
  $('sube').hidden = !SV || sel !== 'contenido'; $('micro').disabled = !G && (!!enCurso || AU.va); if (G && G.k !== sel) acaba(false); verFoto();
  const yo = quienEs(sel, EL[sel]), tra = trabaja(sel) ? QU[sel] : ''; $('enviar').disabled = !!enCurso; $('txt').placeholder = yo ? 'Pídeselo a ' + yo.nombre : 'Escribe tu encargo';
- if (cambio('gente', [sel, EL[sel], tra])) { const foco = document.activeElement?.dataset?.e; $('equipo').replaceChildren(...EQ[sel].map(e => { const b = el('button', (e.id === EL[sel] ? 'on ' : '') + (e.id === tra ? 'tr' : ''), '', cara(e), el('b', '', e.nombre), el('span', '', e.id === tra ? 'Trabajando ahora' : e.puesto)); b.dataset.e = e.id; b.title = e.hace; b.setAttribute('aria-pressed', e.id === EL[sel]); b.onclick = () => elegirA(e.id); return b; })); if (foco) $('equipo').querySelector('[data-e="' + foco + '"]')?.focus(); }
+ if (cambio('gente', [sel, EL[sel], FIJO[sel], tra])) { const q = quienEs(sel, tra) || (FIJO[sel] && yo), l = q ? [q] : EQ[sel], n = EQ[sel].map(e => e.nombre), g = el('div', 'caras', '', ...l.map(cara)), t = el('p', '');
+  t.textContent = tra && q ? q.nombre + ' está con ello' : q ? 'Hablas con ' + q.nombre + ', ' + q.puesto : n.length > 1 ? 'Escribe lo que necesitas. ' + n.slice(0, -1).join(', ') + (/^h?i/i.test(n.at(-1)) ? ' e ' : ' y ') + n.at(-1) + ' se lo reparten.' : n[0] + ' se encarga.';
+  $('equipo').className = tra ? 'tr' : ''; $('equipo').replaceChildren(g, t); if (FIJO[sel] && !tra && n.length > 1) { const b = el('button', '', 'Todo el equipo'); b.onclick = () => { EL[sel] = ''; FIJO[sel] = 0; pintar(); $('txt').focus({preventScroll:true}); }; $('equipo').append(b); } }
  if (chipsDe !== sel) { if (chipsDe) BORR[chipsDe] = $('txt').value; $('txt').value = BORR[sel] || ''; chipsDe = sel; avisa(''); $('chips').scrollLeft = 0;
   $('chips').replaceChildren(...CHIPS[sel].concat(sel === 'mejora' ? [] : [['Mis archivos', '/accesos']]).map(([t, o, q, a]) => { const b = el('button', '', t); b.onclick = () => { pest = 'chat'; if (a) EL[sel] = a; pintar(); if (q === 2) return $('cap').click(); if (q === 3) return SV ? avisa('Ya hay un vídeo elegido.') : $('vid').click(); if (!q) return mandar(o), undefined; $('txt').value = o; $('txt').focus(); $('txt').setSelectionRange(o.length, o.length); }; return b; })); }
  pedirChat(sel); const c = chat(sel), S = !NU.has(sel) && !c.vivo && c.ult !== null ? D?.plantas[sel]?.saludo : null, fin = c.m[c.m.length - 1], esp = enCurso === sel || !!(trabaja(sel) && (fin?.espera || esAcuse(fin))), firma = [S && !esp && S.texto + (D.plantas[sel].acceso?.que || ''), esp, diaDe(new Date()), sel, c.v, enCurso, c.m.length ? '' : EL[sel], c.pide && !c.m.length, pest, abierto].join(); if (firma === pintado || pest !== 'chat') return; pintado = firma;
@@ -425,12 +429,12 @@ function verChat() {
    if (/^(Aplicar|Abrir W|Aprobar|Sí|Elegir)/.test(f.text)) b.className = 'pri'; b.textContent = f.text; bs.append(b); }); const cp = el('button', 'sec', 'Copiar'); cp.onclick = () => copiar(cuerpo, cp); bs.append(cp); return [d0, bs]; }
  if (S && !esp) { const q = quienEs(sel, S.de), g = el('div', 'of sal', S.texto + (S.idea ? '\n\n' + S.idea : '')); if (q) g.prepend(el('b', '', q.nombre + ' · ' + q.puesto)); lista.push(g); if (S.pedir) { const b = el('button', 'pri', S.boton), w = el('div', 'bs', '', b); b.disabled = !!enCurso; b.onclick = () => { if (enCurso) return; EL[sel] = S.a; mandar(S.pedir); }; lista.push(w); }
   const A = D.plantas[sel].acceso; if (A) { const g2 = el('div', 'of sal', 'Me falta acceso a ' + A.que + '. Me serviría para ' + A.para.replace(/\.$/, '') + '. ¿Me lo das?'), w = el('div', 'bs'); [['Elegir archivo', 'elegir:', 'pri'], ['Ahora no', 'sinacceso:', 'sec']].forEach(([x, d, cl]) => { const b = el('button', cl, x); b.disabled = !!enCurso; b.onclick = () => pulsar({filas:[]}, d); w.append(b); }); lista.push(g2, w); } }
- if (!lista.length && !esp) { const e = yo || EQ[sel][0]; lista.push(c.ult === null && !fallo ? el('p', 'hola peq', 'Abriendo la conversación…') : el('div', 'hola', '', cara(e), el('h3', '', 'Hola, soy ' + e.nombre), el('p', 'peq', e.hace), el('p', 'peq', 'Elige una de las opciones de abajo o escríbeme.'))); }
+ if (!lista.length && !esp) { const e = yo || EQ[sel][0], solo = yo || EQ[sel].length < 2; lista.push(c.ult === null && !fallo ? el('p', 'hola peq', 'Abriendo la conversación…') : el('div', 'hola', '', cara(e), el('h3', '', solo ? 'Hola, soy ' + e.nombre : PL[sel][0]), el('p', 'peq', solo ? e.hace : PL[sel][1]), el('p', 'peq', solo ? 'Elige una de las opciones de abajo o escríbeme.' : 'Escribe lo que necesitas y lo hace quien corresponda.'))); }
  if (esp) { const e = el('div', 'of puntos', '', el('i'), el('i'), el('i')); e.setAttribute('aria-label', 'Trabajando'); lista.push(e); }
  $('chat').replaceChildren(...lista); const u = [...$('chat').querySelectorAll('.yo')].pop(); const sl = $('chat').querySelector('.sal'), y = sl ? sl.offsetTop - 14 : u ? u.offsetTop - 14 : 0; if (mismo && vivo && nuevos.length && !quieto) { $('chat').scrollTop = antesY; $('chat').scrollTo({top:y, behavior:'smooth'}); } else $('chat').scrollTop = y; llegan.forEach((e, i) => anima(e, [{opacity:0, transform:'translateY(16px)'}, {opacity:1, transform:'none'}], 380, i * 60)); }
-function elegirA(id) { if (chico() && !abierto) return abrirPersona(sel, id); EL[sel] = EL[sel] === id ? '' : id; ultimoUso = Date.now(); pintar(); }
+function elegirA(id) { abrirPersona(sel, id); }
 const avisa = t => { $('nota').hidden = !t; $('nota').textContent = t || ''; };
-async function hacer(k, f, a) { const c = chat(k); c.vivo = true; enCurso = k; QU[k] = EL[k] || ''; ultimoUso = Date.now(); avisa(''); luz(k, true); pest = 'chat'; pintar();
+async function hacer(k, f, a) { const c = chat(k); c.vivo = true; enCurso = k; QU[k] = (f === 'ordenEdificio' ? a[3] : EL[k]) || ''; ultimoUso = Date.now(); avisa(''); luz(k, true); pest = 'chat'; pintar();
  try { const r = await srv(f, ...a); if (r.ocupada) { avisa('La oficina está terminando otra cosa. Prueba otra vez en un minuto.'); return null; } c.m.push(...r.m); c.ult = r.ult; if (D?.plantas[k]) D.plantas[k].ult = r.ult; if (r.nota) avisa(r.nota); if (r.cola) srv('trabajarCola').catch(nada); return r; }
  catch (e) { const t = String(e?.message || e).replace(/^Error: /, '').slice(0, 200); c.m.push({texto:'No sé si ha terminado: ' + t + '\nMira si se ha guardado algo antes de repetirlo.'}); return {}; }
  finally { enCurso = ''; c.v++; luz(k, false); if (D) D.leido = 0; pintar(); latir(); } }
@@ -439,11 +443,11 @@ async function miraFoto(q, foto, k) { const c = chat(k), dice = (e, mal) => { q.
  let l, x; try { l = await srv('leerFoto', k, foto); } catch (e) { x = errF(e); } finally { enCurso = ''; luz(k, false); }
  if (l?.directo) { dice(''); return ''; } if (l?.texto) { dice(''); (c.fotos ??= []).push(q.foto); return l.texto; }
  dice(x || l?.fallo || 'No he podido leer la foto.', !l?.privado); pintar(); return null; }
-async function otraFoto(q, k) { if (enCurso) return; const c = chat(k), i = c.m.indexOf(q); if (i < 0) return; c.m.splice(i, 1); await mandar(q.yo, q.b, k); }
-async function mandar(t, foto, k = sel, q) { t = t.trim(); if (enCurso || (!t && !foto)) return false; const c = chat(k), voz = !!q;
- if (!q) { q = {yo:t, foto:foto ? 'data:image/jpeg;base64,' + foto : ''}; c.m.push(q); if (k === sel) $('txt').value = ''; BORR[k] = ''; } c.v++;
+async function otraFoto(q, k) { if (enCurso) return; const c = chat(k), i = c.m.indexOf(q); if (i < 0) return; c.m.splice(i, 1); if (!FIJO[k]) EL[k] = q.a || ''; await mandar(q.yo, q.b, k); }
+async function mandar(t, foto, k = sel, q) { t = t.trim(); if (enCurso || (!t && !foto)) return false; const c = chat(k), voz = !!q, quien = q?.a ?? (EL[k] || ''); if (!FIJO[k]) EL[k] = '';
+ if (!q) { q = {yo:t, foto:foto ? 'data:image/jpeg;base64,' + foto : ''}; q.a = quien; c.m.push(q); if (k === sel) $('txt').value = ''; BORR[k] = ''; } c.v++;
  let visto = ''; if (foto) { const l = await miraFoto(q, foto, k); if (l === null) return true; if (l) { visto = l; foto = ''; } }
- const r = await hacer(k, 'ordenEdificio', [k, t, foto || '', EL[k] || '', visto], true); if (r) return true;
+ const r = await hacer(k, 'ordenEdificio', [k, t, foto || '', quien, visto], true); if (r) return true;
  if (voz) return false; c.m.splice(c.m.indexOf(q), 1); c.v++; if (foto) ponFoto(foto, k); if (sel === k && !$('txt').value) $('txt').value = t; else BORR[k] = t; verChat(); return false; }
 async function pulsar(m, dato) { if (enCurso) return; const r = await hacer(sel, 'botonEdificio', [sel, dato, m.mid || 0]); if (r?.quitar) { m.filas = []; chat(sel).v++; verChat(); } if (/^(corregir|nunca|hecho):/.test(dato)) $('txt').focus(); }
 const enviarYa = () => { if (enCurso) return; const f = FT.k === sel ? FT.b : ''; if (f) ponFoto(''); mandar($('txt').value, f); };

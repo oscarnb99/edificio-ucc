@@ -588,7 +588,7 @@ if (avPuede) {
   if (avLee() && Notification.permission === 'granted') { AV.si = true; verAvisos(); avReg().then(async r => { const s = await r.pushManager.getSubscription(); if (!s || s.endpoint.slice(-40) !== avLee()) await avApunta(r); }).catch(nada); }
 }
 // La app se pone al día sola: si hay una versión nueva y no estás a medias de nada, se recarga
-const VERSION = '46cd11ca4ce8', ocupado = () => !!(enCurso || COLA.length || (abierto && Date.now() - ultimoUso < 3e5) || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
+const VERSION = 'df10eada9009', ocupado = () => !!(enCurso || COLA.length || (abierto && Date.now() - ultimoUso < 3e5) || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
 let mirando = 0, hayNueva = '';
 async function miraVersion() {
   if (mirando || document.hidden) return; mirando = 1;
@@ -599,7 +599,7 @@ async function miraVersion() {
   } catch {} mirando = 0;
 }
 document.addEventListener('visibilitychange', miraVersion); setInterval(miraVersion, 120000); setTimeout(miraVersion, 1500);
-$('uso').append(el('p', 'peq', 'Versión de la app: 28 de diciembre a las 14:03'));
+$('uso').append(el('p', 'peq', 'Versión de la app: 28 de diciembre a las 14:12'));
 
 $('pausa').onclick = async () => { const b = $('pausa'), e = b.lastElementChild; b.disabled = true; e.textContent = '…'; try { const r = await srv('pausarEdificio', !pulso.parada); pulso.parada = r.parada; fallo = ''; } catch (x) { fallo = errF(x); } pintar(); };
 const tapar = si => { $('todo').classList.toggle('oculto', si); $('ocultar').setAttribute('aria-pressed', si); $('ocultar').lastElementChild.textContent = si ? 'Sí' : 'No'; try { localStorage.ucc = si ? '1' : ''; } catch {} };
@@ -627,6 +627,8 @@ ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap; ren.shado
 let dpr = Math.min(devicePixelRatio || 1, 2); if (!movil) dpr = Math.max(dpr, 1.5); const minimo = Math.min(dpr, 1.25); $('escena').prepend(ren.domElement);
 const esc = new T.Scene(), cam = new T.PerspectiveCamera(27, 1, 1, 1600); esc.background = new T.Color('#a9c6da');
 const pm = new T.PMREMGenerator(ren); esc.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+// Realismo, paso 3 (luz del cielo y sombra de contacto). Aprobado por Óscar el 28-12-2026; se apaga con ?luz=0
+const REAL = !/[?&]luz=0/.test(location.search);
 const ctl = new OrbitControls(cam, ren.domElement); Object.assign(ctl, {enableDamping:true, dampingFactor:.06, enablePan:false, minAzimuthAngle:-.95, maxAzimuthAngle:.95, minPolarAngle:.85, maxPolarAngle:1.62, minDistance:9, maxDistance:130});
 // ───────── texturas dibujadas
 const lienzo = (w,h,f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = ren.capabilities.getMaxAnisotropy(); return t; };
@@ -748,6 +750,15 @@ for (const s of [-1,1]) for (const z of [7,11]) { fijo(cil(.05,.07,2.6,12),M.na,
 { const n = 130, im = new T.InstancedMesh(new T.BoxGeometry(1,1,1),M.lejos = new T.MeshBasicMaterial({color:'#b9d2e1'}),n), m = new T.Matrix4(); for (let i=0;i<n;i++) { const a = -1.15+2.3*(i/n), d = 118+(i*37)%26, h = 2.5+(i*53)%7; m.compose(new T.Vector3(Math.sin(a)*d,h/2-3,-Math.cos(a)*d),new T.Quaternion(),new T.Vector3(3+(i*17)%4,h,4)); im.setMatrixAt(i,m); } esc.add(im); O = [-46,-3,-112]; fijo(new T.BoxGeometry(26,17,8),M.lejos,0,8.5,0); for (let i=0;i<8;i++) { fijo(new T.BoxGeometry(1.4,21,2),M.lejos,-12.5+i*3.57,10.5,4.5); fijo(new T.ConeGeometry(1.1,5,4),M.lejos,-12.5+i*3.57,23.4,4.5,0,Math.PI/4); } O = [0,0,0]; for (const [x,h,w] of [[-120,34,90],[-30,44,110],[70,38,100],[150,30,80]]) fijo(bola(1,40),M.monte ??= new T.MeshBasicMaterial({color:'#a9c9dc'}),x,-6,-210,0,0,0,[w,h,30]); }
 const marM = new T.MeshPhysicalMaterial({color:'#3f7a9f',roughness:.16,metalness:.15,clearcoat:.6}); const mar = suelto(new T.CircleGeometry(400,64),marM,0,-3,0); mar.rotation.x = -Math.PI/2; mar.castShadow = mar.receiveShadow = false; let olas; marM.onBeforeCompile = s => { s.uniforms.tt = {value:0}; olas = s.uniforms.tt; s.vertexShader = s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <fog_vertex>','#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform float tt;').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nfloat ff=1./(1.+length(vW.xz)*.02);normal=normalize(normal+ff*vec3(.10*sin(vW.x*.9+tt)+.07*sin(vW.x*1.9+vW.z*1.3-tt*1.4),.10*sin(vW.z*1.1-tt*.8)+.06*sin(vW.z*2.3-vW.x*.7+tt),0.));'); };
 for (const [m,l] of sacos) { const o = new T.Mesh(mergeGeometries(l),m); o.castShadow = m !== M.lam && m !== M.lejos && m !== M.monte; o.receiveShadow = true; esc.add(o); l.length = 0; }
+// ───────── sombra de contacto: donde el edificio, los escalones, las jardineras, las farolas y las palmeras tocan la plaza
+if (REAL) {
+ const E = 24, W = 44, D = 34, zc = 2, t = lienzo(W*E,D*E,(g,w,h) => { const LX = 4000; g.shadowOffsetX = LX; g.fillStyle = '#000';
+  const pon = (x,z,a,b,rad,f,op) => { g.shadowColor = 'rgba(8,24,36,'+op+')'; g.shadowBlur = f*E; g.beginPath(); const X0 = (x+W/2)*E-LX, Z0 = (z-zc+D/2)*E; if (rad) g.arc(X0,Z0,a*E,0,7); else g.rect(X0-a*E/2,Z0-b*E/2,a*E,b*E); g.fill(); };
+  pon(0,.1,18.8,6.6,0,3.2,.5); pon(0,.1,18.7,6.5,0,.9,.62); pon(0,4,6.2,2.2,0,.8,.5);
+  for (const q of [-1,1]) { for (let i=0;i<3;i++) pon(q*(5+i*2.6),5.1,2.05,1,0,.7,.6); for (const z of [7,11]) pon(q*7.5,z,.16,0,1,.5,.6); }
+  for (const [x,z] of [[-12.4,4],[12.3,3.4],[-14.6,-2],[14.8,-1.5],[-10.6,8],[10.8,8.2]]) { pon(x,z,.3,0,1,1.3,.55); pon(x,z,.24,0,1,.4,.6); } });
+ const o = new T.Mesh(new T.PlaneGeometry(W,D),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})); o.rotation.x = -Math.PI/2; o.position.set(0,-1.398,zc); o.renderOrder = 1; esc.add(o);
+}
 // ───────── cielo y luces
 const cieloM = new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{a:{value:new T.Color()},b:{value:new T.Color()},e:{value:0}},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;uniform vec3 a,b;uniform float e;float h(vec2 q){return fract(sin(dot(q,vec2(12.9,78.2)))*43758.5);}void main(){float y=clamp(p.y*1.7+.04,0.,1.);vec3 c=mix(b,a,pow(y,.6));vec2 g=vec2(atan(p.x,p.z)*60.,p.y*70.);vec2 f=fract(g)-.5;float s=step(.965,h(floor(g)))*smoothstep(.16,.0,length(f));c+=e*s*y;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'}); esc.add(new T.Mesh(new T.SphereGeometry(500,48,32),cieloM));
 const astro = new T.Mesh(bola(9,40),new T.MeshBasicMaterial({color:'#fff',fog:false})); astro.position.set(75,88,-260); esc.add(astro); const halo = new T.Sprite(new T.SpriteMaterial({map:tHalo,blending:T.AdditiveBlending,depthWrite:false,transparent:true})); halo.position.copy(astro.position); halo.scale.setScalar(95); esc.add(halo);
@@ -758,7 +769,12 @@ const chispas = new T.InstancedMesh(caja(.09,.09,.09,.02),M.lam,14); chispas.cou
 esc.fog = new T.Fog('#d3e4f0',120,420);
 const LUZ = {alba:['#5b93b8','#eef5fa',2.2,.5,.5,.12,1,0],dia:['#3f7fab','#dceaf4',2.7,.5,.5,.08,1,0],tarde:['#1d4a65','#a9cbe0',1.5,.36,.35,.3,1.02,.15],noche:['#081722','#1d4a65',.4,.16,.2,.8,1.12,1]};
 let luzHoy = 'dia';
-function cielo() { const h = +new Intl.DateTimeFormat('es-ES',{hour:'numeric',hourCycle:'h23',timeZone:'Europe/Madrid'}).format(new Date()), n = luzModo || (h>=21||h<7?'noche':h<9?'alba':h>=18?'tarde':'dia'); luzHoy = n; const [a,b,s,e,m,,x,st] = LUZ[n]; cieloM.uniforms.a.value.set(a); cieloM.uniforms.b.value.set(b); cieloM.uniforms.e.value = st; esc.fog.color.set(b); sol.intensity = s; sol.color.set(n==='noche'?'#9cc3dd':'#fff'); esc.environmentIntensity = e; hem.intensity = m; ren.toneMappingExposure = x; marM.color.set(n==='noche'?'#1d4a65':n==='tarde'?'#2c678a':'#3f7a9f'); M.lejos.color.set(n==='noche'?'#17384d':n==='tarde'?'#7fa9c4':'#bdd5e3'); M.monte.color.set(n==='noche'?'#1a4159':n==='tarde'?'#8bb2cb':'#c6dbe8'); M.vista.color.set(n==='noche'?'#28485c':n==='tarde'?'#9dbccf':'#fff'); M.letra.emissiveIntensity = n==='noche'?1.5:n==='tarde'?.8:.2; halo.material.opacity = n==='noche'?.35:.85; rel.intensity = n==='noche'?60:n==='tarde'?25:0; sombras = 3; }
+// Lo que reflejan el vidrio y el metal: el cielo de esa hora, el sol en su sitio y el mar y la plaza por debajo
+const ENTORNO = {}; function entorno(n) { return ENTORNO[n] ??= (() => { const e = new T.Scene(), [a,b] = LUZ[n], noche = n==='noche', c = new T.Mesh(new T.SphereGeometry(100,32,24),cieloM.clone()); c.material.uniforms.a.value.set(a); c.material.uniforms.b.value.set(b); c.material.uniforms.e.value = 0; e.add(c);
+ const pieza = (g,color,k,x,y,z) => { const m = new T.Mesh(g,new T.MeshBasicMaterial({color:new T.Color(color).multiplyScalar(k),side:T.DoubleSide})); m.position.set(x,y,z); e.add(m); return m; };
+ pieza(new T.CircleGeometry(98,40),noche?'#1d4a65':n==='tarde'?'#2c678a':'#3f7a9f',1,0,-6,0).rotation.x = -Math.PI/2; pieza(new T.CircleGeometry(20,40),'#b8ccd9',noche?.12:.9,0,-5.5,0).rotation.x = -Math.PI/2;
+ pieza(new T.SphereGeometry(7,20,14),noche?'#9cc3dd':n==='tarde'||n==='alba'?'#ffe6c9':'#ffffff',{alba:26,dia:34,tarde:20,noche:3}[n],-32,70,64); const t = pm.fromScene(e,.02).texture; e.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); return t; })(); }
+function cielo() { const h = +new Intl.DateTimeFormat('es-ES',{hour:'numeric',hourCycle:'h23',timeZone:'Europe/Madrid'}).format(new Date()), n = luzModo || (h>=21||h<7?'noche':h<9?'alba':h>=18?'tarde':'dia'); luzHoy = n; const [a,b,s,e,m,,x,st] = LUZ[n]; cieloM.uniforms.a.value.set(a); cieloM.uniforms.b.value.set(b); cieloM.uniforms.e.value = st; esc.fog.color.set(b); sol.intensity = s; sol.color.set(n==='noche'?'#9cc3dd':'#fff'); esc.environmentIntensity = e; if (REAL) { esc.environment = entorno(n); esc.environmentIntensity = {alba:.75,dia:.8,tarde:.8,noche:1}[n]; } hem.intensity = m; ren.toneMappingExposure = x; marM.color.set(n==='noche'?'#1d4a65':n==='tarde'?'#2c678a':'#3f7a9f'); M.lejos.color.set(n==='noche'?'#17384d':n==='tarde'?'#7fa9c4':'#bdd5e3'); M.monte.color.set(n==='noche'?'#1a4159':n==='tarde'?'#8bb2cb':'#c6dbe8'); M.vista.color.set(n==='noche'?'#28485c':n==='tarde'?'#9dbccf':'#fff'); M.letra.emissiveIntensity = n==='noche'?1.5:n==='tarde'?.8:.2; halo.material.opacity = n==='noche'?.35:.85; rel.intensity = n==='noche'?60:n==='tarde'?25:0; sombras = 3; }
 // ───────── cámara y etiquetas
 let sombras = 3, vuelo = null, cerca = false, enFoto = false, ancho = 1, alto = 1;
 const V = (x,y,z) => new T.Vector3(x,y,z);

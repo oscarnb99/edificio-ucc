@@ -214,12 +214,12 @@ const trabaja = k => !demo && (pulso?.trabaja === k || enCurso === k);
 const NAV = [['edificio','Edificio'],['hoy','Hoy'],['equipo','Equipo'],['carmen','Carmen'],['mas','Más']];
 for (const [n, t] of NAV) { const b = el('button', '', '', ico(n), el('span', '', t)); b.id = 'n-' + n; b.onclick = () => n === 'carmen' ? aCarmen() : ir(n); $('nav').append(b); }
 // En el móvil, un departamento enseña su planta y la conversación se abre encima, en una ventana (abierto)
-let tSale, cerrando = 0;
+let tSale, cerrando = 0, tAbre = 0;
 function ir(v, k, sinHistoria, abrir) {
   const hoja = $('v-depto'), arriba = hoja.hidden ? 0 : hoja.getBoundingClientRect().top, eraAb = abierto, eraSel = sel; clearTimeout(tSale); $('todo').classList.remove('sale');
   if (v === 'edificio' && !chico()) v = 'hoy';
   if (vista === 'depto' && (v !== 'depto' || (k && k !== sel))) { EL[sel] = ''; FIJO[sel] = 0; } // al salir, vuelve a decidir el responsable
-  const antes = vista, ab = v === 'depto' && (!!abrir || chico()), cambia = v !== vista || (v === 'depto' && !!k && k !== sel) || ab !== abierto; abierto = ab; if (cambia && v === 'depto' && k && (antes !== 'depto' || k !== sel)) { const c = chat(k); c.vivo = NU.has(k); c.v++; } if (v === 'depto' && antes !== 'depto' && antes) desde = antes;
+  const antes = vista, ab = v === 'depto' && (!!abrir || chico()), cambia = v !== vista || (v === 'depto' && !!k && k !== sel) || ab !== abierto; if (ab && cambia) tAbre = Date.now(); abierto = ab; if (cambia && v === 'depto' && k && (antes !== 'depto' || k !== sel)) { const c = chat(k); c.vivo = false; c.nueva = NU.has(k); c.v++; } if (v === 'depto' && antes !== 'depto' && antes) desde = antes;
   ultimoUso = Date.now(); vista = v; if (k) { if (k !== sel) pest = 'chat'; sel = k; } $('todo').dataset.v = v; $('todo').classList.toggle('abierto', ab);
   for (const x of ['hoy','equipo','mas','depto']) $('v-' + x).hidden = x !== v;
   if (cambia && !sinHistoria) try { google.script.history.push({v, k:v === 'depto' ? sel : '', a:ab}, v === 'depto' ? {planta:sel} : {}); } catch {}
@@ -244,10 +244,10 @@ function abrirPersona(k, id) { if (vista === 'depto' && sel !== k) ir('depto', k
 async function cerrar() { // la X, tocar fuera o Escape: siempre al edificio entero
   if (!abierto || cerrando) return;
   $('txt').blur(); if (!chico() || quieto) return ir('edificio');
-  cerrando = 1; const f = {fill:'both', easing:'cubic-bezier(.5,0,.75,.4)'}, an = [anima($('v-depto'), [{transform:'none'}, {transform:'translateY(100%)'}], 260, 0, f), anima($('velo'), [{opacity:1}, {opacity:0}], 260, 0, f)];
-  await espera(255); cerrando = 0; if (abierto) ir('edificio'); an.forEach(x => x?.cancel());
+  cerrando = 1; const k0 = sel, f = {fill:'both', easing:'cubic-bezier(.5,0,.75,.4)'}, an = [anima($('v-depto'), [{transform:'none'}, {transform:'translateY(100%)'}], 260, 0, f), anima($('velo'), [{opacity:1}, {opacity:0}], 260, 0, f)];
+  await espera(255); cerrando = 0; if (abierto && sel === k0) ir('edificio'); an.forEach(x => x?.cancel());
 }
-$('cerrar').onclick = $('velo').onclick = cerrar; document.addEventListener('keydown', e => { if (e.key === 'Escape' && chico()) cerrar(); });
+$('cerrar').onclick = cerrar; $('velo').onclick = () => { if (Date.now() - tAbre > 700) cerrar(); }; document.addEventListener('keydown', e => { if (e.key === 'Escape' && chico()) cerrar(); });
 function verDatos(k) { ir('depto', k, 0, 1); pest = 'datos'; pintar(); }
 $('atras').onclick = () => ir(desde === 'depto' ? 'hoy' : desde);
 const salto = n => () => ir('depto', ORDEN[(ORDEN.indexOf(sel) + n + ORDEN.length) % ORDEN.length]); $('ant').onclick = salto(-1); $('sig').onclick = salto(1);
@@ -379,7 +379,7 @@ function formF(c, T) {
 }
 async function leer() { if (cargando) return; cargando = true; try { D = await srv('datosEdificio'); D.leido = Date.now(); fallo = ''; } finally { cargando = false; } }
 async function latir() {
-  clearTimeout(reloj); let pausa = Date.now() - ultimoUso > 6e5 ? 20000 : 5000;
+  sigue(); clearTimeout(reloj); let pausa = Date.now() - ultimoUso > 6e5 ? 20000 : 5000;
   if (!document.hidden && !demo) try {
     const a = pulso, n = await srv('pulsoEdificio'); if (demo) return; pulso = n; if (n.trabaja) QU[n.trabaja] = n.quien; TD.cielo();
     for (const k in PL) luz(k, n.trabaja === k || enCurso === k);
@@ -403,8 +403,8 @@ const CHIPS = { // [texto, orden, solo rellenar]
 const CH = {}, BORR = {}; let pintado = '', chipsDe = '', chatDe = '';
 const chat = k => CH[k] ??= {m:[], ult:null, v:0};
 // al releer la conversación, las fotos de esta sesión vuelven a su sitio
-function conFotos(c, l) { const f = [...(c.fotos || [])]; for (const m of [...l].reverse()) if (m.esFoto && f.length) { m.foto = f.pop(); m.yo = m.yo.replace(/^Foto\.\s*/, ''); } const mal = c.m.filter(m => m.mal && m.b); return [...l, ...mal]; }
-function pedirChat(k) { const c = chat(k), u = D?.plantas[k]?.ult; if (enCurso || AU.va || c.pide || u === undefined || c.ult === u) return; c.pide = true;
+function conFotos(c, l) { const f = [...(c.fotos || [])]; for (const m of [...l].reverse()) if (m.esFoto && f.length) { m.foto = f.pop(); m.yo = m.yo.replace(/^Foto\.\s*/, ''); } const mal = c.m.filter(m => m.enCola || (m.mal && m.b)); return [...l, ...mal]; }
+function pedirChat(k) { const c = chat(k), u = D?.plantas[k]?.ult; if (enCurso === k || AU.va || c.pide || u === undefined || c.ult === u) return; c.pide = true;
  srv('chatEdificio', k).then(r => { if (enCurso !== k && !AU.va) c.m = conFotos(c, r.m.flatMap(x => (x.yo ? [{yo:limpio(x.yo), esFoto:esFoto(x.yo), h:x.pedido || (x.hora ? x.hora.slice(0, 10) + ' ' : '-'), hecho:!x.espera, espera:x.espera}] : []).concat(x.espera ? [] : {texto:x.texto, filas:x.filas, h:x.hora || '-'}))); }).catch(nada).finally(() => { c.ult = u; c.v++; c.pide = false; if (vista === 'depto') verChat(); }); }
 function copiar(t, b) { const a = el('textarea', '', ''); a.value = t; a.style.cssText = 'position:fixed;top:0;opacity:0'; a.readOnly = true; document.body.append(a); a.select(); a.setSelectionRange(0, t.length); let ok = false; try { ok = document.execCommand('copy'); } catch {} a.remove(); b.focus({preventScroll:true}); b.textContent = ok ? 'Copiado' : 'No se ha podido'; setTimeout(() => b.textContent = 'Copiar', 2000); }
 // ── horas, días y marcas, como en WhatsApp
@@ -413,31 +413,34 @@ const nombreDia = s => { const h = new Date(), a = new Date(); a.setDate(a.getDa
 const ACUSE = /(^|\n\n)(Me pongo con ello|Apuntado\. Hay otro)/, esAcuse = m => !!m && !m.yo && ACUSE.test(m.texto);
 function sello(m, marca) { const s = el('span', 'hr' + (marca === 2 ? ' leido' : ''), m.h.length > 10 ? m.h.slice(11, 16) : ''); if (marca !== undefined) { const i = el('i'); i.innerHTML = '<svg viewBox="0 0 18 11" width="17" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6l3.4 3.6L11 1.5"/>' + (marca ? '<path d="M8.4 9.3l.4.3L16 1.5"/>' : '') + '</svg>'; i.setAttribute('role', 'img'); i.setAttribute('aria-label', ['Enviado', 'Recibido', 'Contestado'][marca]); s.append(i); } return s; }
 function verChat() {
- $('sube').hidden = !SV || sel !== 'contenido'; $('micro').disabled = !G && (!!enCurso || AU.va); if (G && G.k !== sel) acaba(false); verFoto();
- const yo = quienEs(sel, EL[sel]), tra = trabaja(sel) ? QU[sel] : ''; $('enviar').disabled = !!enCurso; $('txt').placeholder = yo ? 'Pídeselo a ' + yo.nombre : 'Escribe tu encargo';
+ $('sube').hidden = !SV || sel !== 'contenido'; $('micro').disabled = !G && AU.va; if (G && G.k !== sel) acaba(false); verFoto();
+ const yo = quienEs(sel, EL[sel]), tra = trabaja(sel) ? QU[sel] : ''; $('txt').placeholder = yo ? 'Pídeselo a ' + yo.nombre : 'Escribe tu encargo';
  if (cambio('gente', [sel, EL[sel], FIJO[sel], tra])) { const q = quienEs(sel, tra) || (FIJO[sel] && yo), l = q ? [q] : EQ[sel], n = EQ[sel].map(e => e.nombre), g = el('div', 'caras', '', ...l.map(cara)), t = el('p', '');
   t.textContent = tra && q ? q.nombre + ' está con ello' : q ? 'Hablas con ' + q.nombre + ', ' + q.puesto : n.length > 1 ? 'Escribe lo que necesitas. ' + n.slice(0, -1).join(', ') + (/^h?i/i.test(n.at(-1)) ? ' e ' : ' y ') + n.at(-1) + ' se lo reparten.' : n[0] + ' se encarga.';
   $('equipo').className = tra ? 'tr' : ''; $('equipo').replaceChildren(g, t); if (FIJO[sel] && !tra && n.length > 1) { const b = el('button', '', 'Todo el equipo'); b.onclick = () => { EL[sel] = ''; FIJO[sel] = 0; pintar(); $('txt').focus({preventScroll:true}); }; $('equipo').append(b); } }
  if (chipsDe !== sel) { if (chipsDe) BORR[chipsDe] = $('txt').value; $('txt').value = BORR[sel] || ''; chipsDe = sel; avisa(''); $('chips').scrollLeft = 0;
   $('chips').replaceChildren(...CHIPS[sel].concat(sel === 'mejora' ? [] : [['Mis archivos', '/accesos']]).map(([t, o, q, a]) => { const b = el('button', '', t); b.onclick = () => { pest = 'chat'; if (a) EL[sel] = a; pintar(); if (q === 2) return $('cap').click(); if (q === 3) return SV ? avisa('Ya hay un vídeo elegido.') : $('vid').click(); if (!q) return mandar(o), undefined; $('txt').value = o; $('txt').focus(); $('txt').setSelectionRange(o.length, o.length); }; return b; })); }
- pedirChat(sel); const c = chat(sel), S = !NU.has(sel) && !c.vivo && c.ult !== null ? D?.plantas[sel]?.saludo : null, fin = c.m[c.m.length - 1], esp = enCurso === sel || !!(trabaja(sel) && (fin?.espera || esAcuse(fin))), firma = [S && !esp && S.texto + (D.plantas[sel].acceso?.que || ''), esp, diaDe(new Date()), sel, c.v, enCurso, c.m.length ? '' : EL[sel], c.pide && !c.m.length, pest, abierto].join(); if (firma === pintado || pest !== 'chat') return; pintado = firma;
+ pedirChat(sel); const c = chat(sel), S = !c.vivo ? D?.plantas[sel]?.saludo : null, fin = c.m[c.m.length - 1], esp = enCurso === sel || !!(trabaja(sel) && (fin?.espera || esAcuse(fin))), firma = [S && S.texto + c.nueva + (D.plantas[sel].acceso?.que || ''), esp, diaDe(new Date()), sel, c.v, enCurso, c.m.length ? '' : EL[sel], c.pide && !c.m.length, pest, abierto].join(); if (firma === pintado || pest !== 'chat') return; pintado = firma;
  const nuevos = c.m.filter(m => !m.visto), vivo = nuevos.length < c.m.length || c.m.length === 1, llegan = [], antesY = $('chat').scrollTop, mismo = chatDe === sel; chatDe = sel;
  let dia = ''; c.m.forEach(m => m.h ??= ahoraH());
  const lista = c.m.flatMap((m, n) => { const l = globo(m, n), d = m.h.length > 10 ? m.h.slice(0, 10) : ''; if (d && d !== dia) { dia = d; l.unshift(el('div', 'dia', nombreDia(d))); } if (!m.visto && vivo) llegan.push(...l); m.visto = 1; return l; });
  function globo(m, n) { if (m.yo || m.audio || m.foto) { const s = c.m[n + 1], e = el('div', 'yo'); if (m.foto) { const i = el('img'); i.src = m.foto; i.alt = 'Foto enviada'; e.append(i); } if (m.audio) e.append(globoA(m)); if (m.est) { const s = el('small', 'est', m.est); if (m.yo) e.append(m.yo); e.append(s); if (m.mal) { const r = el('button', 'otra', 'Reintentar'); r.onclick = () => otraFoto(m, sel); e.append(r); } } else if (m.yo) e.append(m.audio ? el('span', 'dicho', m.yo) : m.yo); if (m.audio?.e) { e.append(el('small', 'est', m.audio.e)); if (m.audio.mal) { const r = el('button', 'otra', 'Reintentar'); r.onclick = () => oye(m, sel); e.append(r); } } e.append(sello(m, m.hecho || (s && !s.yo && !esAcuse(s)) ? 2 : m.espera || s ? 1 : 0)); return [e]; } const cab = /^([^\n·]+ · [^\n]+)\n\n/.exec(m.texto), fir = cab && EQ[sel].some(e => cab[1] === e.nombre + ' · ' + e.puesto), cuerpo = fir ? m.texto.slice(cab[0].length) : m.texto, d0 = el('div', 'of'); d0.append(...conEnlaces(cuerpo)); if (fir) d0.prepend(el('b', '', cab[1])); d0.append(sello(m)); if (esAcuse(m)) return [d0]; const bs = el('div', 'bs');
   (m.filas || []).flat().forEach(f => { let b; if (f.url) { if (!/^https:\/\/(wa\.me|app\.uccsl\.com|docs\.google\.com)\//.test(f.url) && !/^tel:\+34\d{9}$/.test(f.url) && !VIDEO.test(f.url)) return; b = el('a'); b.href = f.url; b.target = '_blank'; b.rel = 'noopener'; } else { b = el('button'); b.disabled = !!enCurso; b.onclick = () => pulsar(m, f.callback_data); }
    if (/^(Aplicar|Abrir W|Aprobar|Sí|Elegir)/.test(f.text)) b.className = 'pri'; b.textContent = f.text; bs.append(b); }); const cp = el('button', 'sec', 'Copiar'); cp.onclick = () => copiar(cuerpo, cp); bs.append(cp); return [d0, bs]; }
- if (S && !esp) { const q = quienEs(sel, S.de), g = el('div', 'of sal', S.texto + (S.idea ? '\n\n' + S.idea : '')); if (q) g.prepend(el('b', '', q.nombre + ' · ' + q.puesto)); lista.push(g); if (S.pedir) { const b = el('button', 'pri', S.boton), w = el('div', 'bs', '', b); b.disabled = !!enCurso; b.onclick = () => { if (enCurso) return; EL[sel] = S.a; mandar(S.pedir); }; lista.push(w); }
+ if (S) { const q = quienEs(sel, S.de), g = el('div', 'of sal', (c.nueva ? 'Justo encima tienes lo último que hemos terminado.\n\n' : '') + S.texto + (S.idea ? '\n\n' + S.idea : '')); if (q) g.prepend(el('b', '', q.nombre + ' · ' + q.puesto)); lista.push(g); if (S.pedir) { const b = el('button', 'pri', S.boton), w = el('div', 'bs', '', b); b.onclick = () => { EL[sel] = S.a; mandar(S.pedir); }; lista.push(w); }
   const A = D.plantas[sel].acceso; if (A) { const g2 = el('div', 'of sal', 'Me falta acceso a ' + A.que + '. Me serviría para ' + A.para.replace(/\.$/, '') + '. ¿Me lo das?'), w = el('div', 'bs'); [['Elegir archivo', 'elegir:', 'pri'], ['Ahora no', 'sinacceso:', 'sec']].forEach(([x, d, cl]) => { const b = el('button', cl, x); b.disabled = !!enCurso; b.onclick = () => pulsar({filas:[]}, d); w.append(b); }); lista.push(g2, w); } }
  if (!lista.length && !esp) { const e = yo || EQ[sel][0], solo = yo || EQ[sel].length < 2; lista.push(c.ult === null && !fallo ? el('p', 'hola peq', 'Abriendo la conversación…') : el('div', 'hola', '', cara(e), el('h3', '', solo ? 'Hola, soy ' + e.nombre : PL[sel][0]), el('p', 'peq', solo ? e.hace : PL[sel][1]), el('p', 'peq', solo ? 'Elige una de las opciones de abajo o escríbeme.' : 'Escribe lo que necesitas y lo hace quien corresponda.'))); }
  if (esp) { const e = el('div', 'of puntos', '', el('i'), el('i'), el('i')); e.setAttribute('aria-label', 'Trabajando'); lista.push(e); }
- $('chat').replaceChildren(...lista); const u = [...$('chat').querySelectorAll('.yo')].pop(); const sl = $('chat').querySelector('.sal'), y = sl ? sl.offsetTop - 14 : u ? u.offsetTop - 14 : 0; if (mismo && vivo && nuevos.length && !quieto) { $('chat').scrollTop = antesY; $('chat').scrollTo({top:y, behavior:'smooth'}); } else $('chat').scrollTop = y; llegan.forEach((e, i) => anima(e, [{opacity:0, transform:'translateY(16px)'}, {opacity:1, transform:'none'}], 380, i * 60)); }
+ $('chat').replaceChildren(...lista); const u = [...$('chat').querySelectorAll('.yo')].pop(); const sl = $('chat').querySelector('.sal'), y = sl ? (c.nueva ? $('chat').scrollHeight : sl.offsetTop - 14) : u ? u.offsetTop - 14 : 0; if (mismo && vivo && nuevos.length && !quieto) { $('chat').scrollTop = antesY; $('chat').scrollTo({top:y, behavior:'smooth'}); } else $('chat').scrollTop = y; llegan.forEach((e, i) => anima(e, [{opacity:0, transform:'translateY(16px)'}, {opacity:1, transform:'none'}], 380, i * 60)); }
 function elegirA(id) { abrirPersona(sel, id); }
 const avisa = t => { $('nota').hidden = !t; $('nota').textContent = t || ''; };
-async function hacer(k, f, a) { const c = chat(k); c.vivo = true; enCurso = k; QU[k] = (f === 'ordenEdificio' ? a[3] : EL[k]) || ''; ultimoUso = Date.now(); avisa(''); luz(k, true); pest = 'chat'; pintar();
+async function hacer(k, f, a) { const c = chat(k); c.vivo = true; enCurso = k; QU[k] = (f === 'ordenEdificio' ? a[3] : EL[k]) || ''; ultimoUso = Date.now(); if (sel === k) { avisa(''); pest = 'chat'; } luz(k, true); pintar();
  try { const r = await srv(f, ...a); if (r.ocupada) { avisa('La oficina está terminando otra cosa. Prueba otra vez en un minuto.'); return null; } c.m.push(...r.m); c.ult = r.ult; if (D?.plantas[k]) D.plantas[k].ult = r.ult; if (r.nota) avisa(r.nota); if (r.cola) srv('trabajarCola').catch(nada); return r; }
  catch (e) { const t = String(e?.message || e).replace(/^Error: /, '').slice(0, 200); c.m.push({texto:'No sé si ha terminado: ' + t + '\nMira si se ha guardado algo antes de repetirlo.'}); return {}; }
- finally { enCurso = ''; c.v++; luz(k, false); if (D) D.leido = 0; pintar(); latir(); } }
+ finally { enCurso = ''; c.v++; luz(k, false); if (D) D.leido = 0; pintar(); latir(); setTimeout(sigue, 0); } }
+// Si ya hay un encargo saliendo, el siguiente espera su turno y se manda solo
+const COLA = [];
+async function sigue() { if (enCurso || !COLA.length) return; const [t, foto, k, q] = COLA.shift(); q.enCola = 0; q.est = ''; chat(k).v++; if (!await mandar(t, foto, k, q)) { q.est = 'No se ha enviado.'; q.mal = 1; q.b = foto; q.enCola = 1; chat(k).v++; if (vista === 'depto') verChat(); } }
 // Primero se lee la foto y luego se manda la orden. null = no se ha podido, y queda el botón de reintentar
 let esperaFoto = 0; const ESPERAS = [10000, 20000, 40000, 60000];
 async function miraFoto(q, foto, k) { const c = chat(k), dice = (e, mal) => { q.est = e; q.mal = mal; c.v++; if (vista === 'depto') verChat(); }; q.b = foto; enCurso = k; luz(k, true); c.vivo = true; dice('Leyendo la foto…'); pintar();
@@ -447,13 +450,13 @@ async function miraFoto(q, foto, k) { const c = chat(k), dice = (e, mal) => { q.
  if (l?.directo) { dice(''); return ''; } if (l?.texto) { dice(''); (c.fotos ??= []).push(q.foto); return l.texto; }
  dice(x || l?.fallo || 'No he podido leer la foto.', !l?.privado); pintar(); return null; }
 async function otraFoto(q, k) { if (enCurso) return; const c = chat(k), i = c.m.indexOf(q); if (i < 0) return; c.m.splice(i, 1); if (!FIJO[k]) EL[k] = q.a || ''; await mandar(q.yo, q.b, k); }
-async function mandar(t, foto, k = sel, q) { t = t.trim(); if (enCurso || (!t && !foto)) return false; const c = chat(k), voz = !!q, quien = q?.a ?? (EL[k] || ''); if (!FIJO[k]) EL[k] = '';
- if (!q) { q = {yo:t, foto:foto ? 'data:image/jpeg;base64,' + foto : ''}; q.a = quien; c.m.push(q); if (k === sel) $('txt').value = ''; BORR[k] = ''; } c.v++;
- let visto = ''; if (foto) { const l = await miraFoto(q, foto, k); if (l === null) return true; if (l) { visto = l; foto = ''; } }
+async function mandar(t, foto, k = sel, q) { t = t.trim(); if ((enCurso && q) || (!t && !foto)) return false; const c = chat(k), voz = !!q, quien = q?.a ?? (EL[k] || ''); if (!FIJO[k]) EL[k] = '';
+ if (!q) { q = {yo:t, foto:foto ? 'data:image/jpeg;base64,' + foto : ''}; q.a = quien; c.m.push(q); if (k === sel) $('txt').value = ''; BORR[k] = ''; if (enCurso) { q.enCola = 1; q.est = 'Se envía en cuanto salga el encargo anterior'; COLA.push([t, foto, k, q]); c.vivo = true; c.v++; pintar(); return true; } } c.v++;
+ let visto = ''; if (foto) { const l = await miraFoto(q, foto, k); if (l === null) { setTimeout(sigue, 0); return true; } if (l) { visto = l; foto = ''; } }
  const r = await hacer(k, 'ordenEdificio', [k, t, foto || '', quien, visto], true); if (r) return true;
  if (voz) return false; c.m.splice(c.m.indexOf(q), 1); c.v++; if (foto) ponFoto(foto, k); if (sel === k && !$('txt').value) $('txt').value = t; else BORR[k] = t; verChat(); return false; }
 async function pulsar(m, dato) { if (enCurso) return; const r = await hacer(sel, 'botonEdificio', [sel, dato, m.mid || 0]); if (r?.quitar) { m.filas = []; chat(sel).v++; verChat(); } if (/^(corregir|nunca|hecho):/.test(dato)) $('txt').focus(); }
-const enviarYa = () => { if (enCurso) return; const f = FT.k === sel ? FT.b : ''; if (f) ponFoto(''); mandar($('txt').value, f); };
+const enviarYa = () => { const f = FT.k === sel ? FT.b : ''; if (f) ponFoto(''); mandar($('txt').value, f); };
 $('orden').onsubmit = e => { e.preventDefault(); enviarYa(); };
 $('txt').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); enviarYa(); } };
 // ── fotos: se eligen, se ven en pequeño encima de la barra y se envían con lo que escribas
@@ -490,7 +493,7 @@ function globoA(q) { // el audio con su botón de escuchar
 const pintaG = () => { $('caja').classList.toggle('graba', !!G); $('micro').setAttribute('aria-label', G ? 'Enviar el audio' : 'Grabar un audio'); };
 const suelta = g => { clearInterval(g.tic); g.st?.getTracks().forEach(x => x.stop()); g.ac?.close().catch(nada); };
 async function graba() {
-  if (G || AU.va || enCurso) return; const g = G = {k:sel, o:[]}; avisa(''); $('masM').hidden = true; $('grT').textContent = '0:00'; $('grO').replaceChildren(); pintaG();
+  if (G || AU.va) return; const g = G = {k:sel, o:[]}; avisa(''); $('masM').hidden = true; $('grT').textContent = '0:00'; $('grO').replaceChildren(); pintaG();
   try {
     if (!navigator.mediaDevices || !window.MediaRecorder) throw 0; g.st = await navigator.mediaDevices.getUserMedia({audio:true}); if (G !== g) return suelta(g);
     const p = []; g.mr = new MediaRecorder(g.st, {audioBitsPerSecond:32000}); g.mr.ondataavailable = e => e.data.size && p.push(e.data);
@@ -573,7 +576,7 @@ if (avPuede) {
   if (avLee() && Notification.permission === 'granted') { AV.si = true; verAvisos(); avReg().then(async r => { const s = await r.pushManager.getSubscription(); if (!s || s.endpoint.slice(-40) !== avLee()) await avApunta(r); }).catch(nada); }
 }
 // La app se pone al día sola: si hay una versión nueva y no estás a medias de nada, se recarga
-const VERSION = 'fc0b55b43302', ocupado = () => !!(enCurso || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
+const VERSION = '250e16e2634f', ocupado = () => !!(enCurso || COLA.length || (abierto && Date.now() - ultimoUso < 3e5) || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
 let mirando = 0, hayNueva = '';
 async function miraVersion() {
   if (mirando || document.hidden) return; mirando = 1;
@@ -584,7 +587,7 @@ async function miraVersion() {
   } catch {} mirando = 0;
 }
 document.addEventListener('visibilitychange', miraVersion); setInterval(miraVersion, 120000); setTimeout(miraVersion, 1500);
-$('uso').append(el('p', 'peq', 'Versión de la app: 27 de diciembre a las 18:15'));
+$('uso').append(el('p', 'peq', 'Versión de la app: 28 de diciembre a las 13:55'));
 
 $('pausa').onclick = async () => { const b = $('pausa'), e = b.lastElementChild; b.disabled = true; e.textContent = '…'; try { const r = await srv('pausarEdificio', !pulso.parada); pulso.parada = r.parada; fallo = ''; } catch (x) { fallo = errF(x); } pintar(); };
 const tapar = si => { $('todo').classList.toggle('oculto', si); $('ocultar').setAttribute('aria-pressed', si); $('ocultar').lastElementChild.textContent = si ? 'Sí' : 'No'; try { localStorage.ucc = si ? '1' : ''; } catch {} };
@@ -757,7 +760,7 @@ const verTodo = () => { cerca = false; volar(general()); }, acercar = k => { con
 ctl.addEventListener('start',() => { vuelo = null; ultimoUso = Date.now(); });
 const ET = {}; for (const k in PL) { const b = document.createElement('button'), i = document.createElement('i'); b.id = 's-'+k; b.append(PL[k][0],i); i.className = 'priv'; b.onclick = () => tocar(k); $('et').append(b); ET[k] = {b,i,v:V(SALA[k].cx,SALA[k].cy-.1,FR+.4)}; }
 const TODAS = {...ET}; for (const k in ROB) for (const e of EQ[k]) { const r = ROB[k][e.id], b = document.createElement('button'); b.textContent = e.nombre; b.className = 'per'; b.title = e.puesto; b.onclick = () => elegirA(e.id); $('et').append(b); TODAS['p-'+e.id] = {b,r,k,id:e.id,v:V(r.g.position.x,r.g.position.y+2.52,r.g.position.z)}; }
-let dx = 0, dy = 0; const rayo = new T.Raycaster(); ren.domElement.addEventListener('pointerdown',e => { dx = e.clientX; dy = e.clientY; }); ren.domElement.addEventListener('pointerup',e => { if (Math.hypot(e.clientX-dx,e.clientY-dy) > 6) return; const q = ren.domElement.getBoundingClientRect(); rayo.setFromCamera(new T.Vector2((e.clientX-q.left)/q.width*2-1,1-(e.clientY-q.top)/q.height*2),cam); if (cerca) { const c = rayo.intersectObjects(Object.values(ROB[sel]).map(r => r.caj))[0]; if (c) { elegirA(c.object.userData.id); return; } } const h = rayo.intersectObjects(Object.values(SALA).map(s => s.c))[0]; if (cerca && !demo && vista === 'depto') { ir('edificio'); return; } if (h) tocar(h.object.userData.k); });
+let dx = 0, dy = 0; const rayo = new T.Raycaster(); ren.domElement.addEventListener('pointerdown',e => { dx = e.clientX; dy = e.clientY; }); ren.domElement.addEventListener('pointerup',e => { if (Math.hypot(e.clientX-dx,e.clientY-dy) > 6) return; const q = ren.domElement.getBoundingClientRect(); rayo.setFromCamera(new T.Vector2((e.clientX-q.left)/q.width*2-1,1-(e.clientY-q.top)/q.height*2),cam); if (cerca) { const c = rayo.intersectObjects(Object.values(ROB[sel]).map(r => r.caj))[0]; if (c) { elegirA(c.object.userData.id); return; } } const h = rayo.intersectObjects(Object.values(SALA).map(s => s.c))[0]; if (cerca && !demo && vista === 'depto') { const o = h?.object.userData.k; if (o && o !== sel) tocar(o); else ir('edificio'); return; } if (h) tocar(h.object.userData.k); });
 function medir() { const e = $('escena'), antes0 = !ancho; ancho = e.clientWidth; alto = e.clientHeight; if (!ancho || !alto) { ancho = 0; return; } ren.setPixelRatio(dpr); ren.setSize(ancho,alto,false); puesto = -1; cam.clearViewOffset(); cam.aspect = ancho/alto; cam.updateProjectionMatrix(); const a = cerca ? hacia(sel) : general(); if (primera || antes0) { const g = general(); if (!cerca) { g.p.multiplyScalar(primera?1.3:1.1); g.p.y += primera?5:1; } poner(g); volar(a,primera?2300:1500); primera = false; } else if (vuelo) Object.assign(vuelo,a,{h:a.h||0}); else poner(a); if (cuadros > 2) { mira(); ren.render(esc,cam); } }
 function mira() { if (puesto === corre) return; puesto = corre; if (corre > .01) cam.setViewOffset(ancho,alto,0,corre,ancho,alto); else cam.clearViewOffset(); }
 // ───────── bucle

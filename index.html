@@ -384,12 +384,13 @@ async function leer() { if (cargando) return; cargando = true; try { D = await s
 async function latir() {
   sigue(); clearTimeout(reloj); let pausa = Date.now() - ultimoUso > 6e5 ? 20000 : 5000;
   if (!document.hidden && !demo) try {
-    const a = pulso, n = await srv('pulsoEdificio'); if (demo) return; pulso = n; if (n.trabaja) QU[n.trabaja] = n.quien; TD.cielo();
+    const a = pulso, n = await srv('pulsoEdificio'); if (demo) return; pulso = n; if (n.trabaja) pausa = Math.min(pausa, 2000); if (n.trabaja) QU[n.trabaja] = n.quien; TD.cielo();
     for (const k in PL) luz(k, n.trabaja === k || enCurso === k);
     if (n.trabaja && n.trabaja !== a?.trabaja) subir(n.trabaja);
     if (a?.trabaja && a.trabaja !== n.trabaja) celebrar(a.trabaja);
     if (n.recado && n.recado.t !== a?.recado?.t && a) entregar(n.recado.de, n.recado.a);
     fallo = ''; pintar();
+    if (D && a && a.marca !== n.marca && vista === 'depto') pedirChat(sel, 1); // la respuesta, sin esperar al resto de datos
     if (!D || a?.marca !== n.marca || Date.now() - D.leido > 3e5) { await leer(); if (!demo) { pintar(); precarga(); } }
   } catch (e) { fallo = D ? 'He perdido la conexión con la oficina. Lo intento otra vez en unos segundos.' : 'No he podido leer la oficina: ' + String(e?.message || e).slice(0, 140); pausa = 20000; pintar(); }
   clearTimeout(reloj); reloj = setTimeout(latir, pausa);
@@ -411,13 +412,13 @@ function guardaChat(k) { GUARDA[k] = chat(k).m.filter(m => (m.yo || m.texto) && 
 let trayendo = 0; async function precarga() { if (trayendo || demo || !D) return; trayendo = 1; try { const l = [sel, ...ORDEN].filter((k, i, a) => a.indexOf(k) === i && D.plantas[k]?.ult !== undefined && chat(k).ult !== D.plantas[k].ult); await Promise.all([0, 1, 2].map(async () => { while (l.length) await pedirChat(l.shift()); })); } finally { trayendo = 0; } }
 // al releer la conversación, las fotos de esta sesión vuelven a su sitio
 function conFotos(c, l) { const f = [...(c.fotos || [])]; for (const m of [...l].reverse()) if (m.esFoto && f.length) { m.foto = f.pop(); m.yo = m.yo.replace(/^Foto\.\s*/, ''); } const mal = c.m.filter(m => m.enCola || (m.mal && m.b)); return [...l, ...mal]; }
-function pedirChat(k) { const c = chat(k), u = D?.plantas[k]?.ult; if (enCurso === k || AU.va || c.pide || u === undefined || c.ult === u) return; c.pide = true;
- return srv('chatEdificio', k).then(r => { if (enCurso !== k && !AU.va) c.m = conFotos(c, r.m.flatMap(x => (x.yo ? [{yo:limpio(x.yo), esFoto:esFoto(x.yo), h:x.pedido || (x.hora ? x.hora.slice(0, 10) + ' ' : '-'), hecho:!x.espera, espera:x.espera}] : []).concat(x.espera ? [] : {texto:x.texto, filas:x.filas, h:x.hora || '-'}))); }).then(() => { c.ult = u; guardaChat(k); }, () => { c.ult ??= u; }).finally(() => { c.v++; c.pide = false; if (vista === 'depto' && sel === k) verChat(); }); }
+function pedirChat(k, ya) { const c = chat(k), u = D?.plantas[k]?.ult; if (enCurso === k || AU.va || c.pide || (!ya && (u === undefined || c.ult === u))) return; c.pide = true;
+ return srv('chatEdificio', k).then(r => { c.leida = r.ult; if (enCurso !== k && !AU.va) c.m = conFotos(c, r.m.flatMap(x => (x.yo ? [{yo:limpio(x.yo), esFoto:esFoto(x.yo), h:x.pedido || (x.hora ? x.hora.slice(0, 10) + ' ' : '-'), hecho:!x.espera, espera:x.espera}] : []).concat(x.espera ? [] : {texto:x.texto, filas:x.filas, h:x.hora || '-'}))); }).then(() => { c.ult = ya ? c.leida : u; guardaChat(k); }, () => { c.ult ??= u; }).finally(() => { c.v++; c.pide = false; if (vista === 'depto' && sel === k) verChat(); }); }
 function copiar(t, b) { const a = el('textarea', '', ''); a.value = t; a.style.cssText = 'position:fixed;top:0;opacity:0'; a.readOnly = true; document.body.append(a); a.select(); a.setSelectionRange(0, t.length); let ok = false; try { ok = document.execCommand('copy'); } catch {} a.remove(); b.focus({preventScroll:true}); b.textContent = ok ? 'Copiado' : 'No se ha podido'; setTimeout(() => b.textContent = 'Copiar', 2000); }
 // ── horas, días y marcas, como en WhatsApp
 const dosC = n => String(n).padStart(2, '0'), diaDe = d => d.getFullYear() + '-' + dosC(d.getMonth() + 1) + '-' + dosC(d.getDate()), ahoraH = () => { const d = new Date(); return diaDe(d) + ' ' + dosC(d.getHours()) + ':' + dosC(d.getMinutes()); };
 const nombreDia = s => { const h = new Date(), a = new Date(); a.setDate(a.getDate() - 1); if (s === diaDe(h)) return 'Hoy'; if (s === diaDe(a)) return 'Ayer'; const [y, m, d] = s.split('-').map(Number), f = new Date(y, m - 1, d), o = {weekday:'long', day:'numeric', month:'long'}; if (y !== h.getFullYear()) o.year = 'numeric'; const r = f.toLocaleDateString('es-ES', o); return r[0].toUpperCase() + r.slice(1); };
-const ACUSE = /(^|\n\n)(Me pongo con ello|Apuntado\. Hay otro)/, esAcuse = m => !!m && !m.yo && ACUSE.test(m.texto);
+const ACUSE = /(^|\n\n)(Recibido\.|Me pongo con ello|Apuntado\. Hay otro)/, esAcuse = m => !!m && !m.yo && ACUSE.test(m.texto);
 function sello(m, marca) { const s = el('span', 'hr' + (marca === 2 ? ' leido' : ''), m.h.length > 10 ? m.h.slice(11, 16) : ''); if (marca !== undefined) { const i = el('i'); i.innerHTML = '<svg viewBox="0 0 18 11" width="17" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6l3.4 3.6L11 1.5"/>' + (marca ? '<path d="M8.4 9.3l.4.3L16 1.5"/>' : '') + '</svg>'; i.setAttribute('role', 'img'); i.setAttribute('aria-label', ['Enviado', 'Recibido', 'Contestado'][marca]); s.append(i); } return s; }
 function verChat() {
  $('sube').hidden = !SV || sel !== 'contenido'; $('micro').disabled = !G && AU.va; if (G && G.k !== sel) acaba(false); verFoto();
@@ -434,7 +435,7 @@ function verChat() {
  if (!c.vivo && c.corte) c.corteH = c.m.find(m => m.texto && m.h.length > 10 && m.h > c.corte)?.h || ''; let raya = !!c.corteH;
  const lista = c.m.flatMap((m, n) => { const l = globo(m, n), d = m.h.length > 10 ? m.h.slice(0, 10) : ''; if (d && d !== dia) { dia = d; l.unshift(el('div', 'dia', nombreDia(d))); } if (raya && m.texto && m.h === c.corteH) { raya = false; l.unshift(el('div', 'nue', 'Mensajes nuevos')); } if (!m.visto && vivo) llegan.push(...l); m.visto = 1; return l; });
  function globo(m, n) { if (m.yo || m.audio || m.foto) { const s = c.m[n + 1], e = el('div', 'yo'); if (m.foto) { const i = el('img'); i.src = m.foto; i.alt = 'Foto enviada'; e.append(i); } if (m.audio) e.append(globoA(m)); if (m.est) { const s = el('small', 'est', m.est); if (m.yo) e.append(m.yo); e.append(s); if (m.mal) { const r = el('button', 'otra', 'Reintentar'); r.onclick = () => otraFoto(m, sel); e.append(r); } } else if (m.yo) e.append(m.audio ? el('span', 'dicho', m.yo) : m.yo); if (m.audio?.e) { e.append(el('small', 'est', m.audio.e)); if (m.audio.mal) { const r = el('button', 'otra', 'Reintentar'); r.onclick = () => oye(m, sel); e.append(r); } } e.append(sello(m, m.hecho || (s && !s.yo && !esAcuse(s)) ? 2 : m.espera || s ? 1 : 0)); return [e]; } const cab = /^([^\n·]+ · [^\n]+)\n\n/.exec(m.texto), fir = cab && EQ[sel].some(e => cab[1] === e.nombre + ' · ' + e.puesto), cuerpo = fir ? m.texto.slice(cab[0].length) : m.texto, d0 = el('div', 'of'); d0.append(...conEnlaces(cuerpo)); if (fir) d0.prepend(el('b', '', cab[1])); d0.append(sello(m)); if (esAcuse(m)) return [d0]; const bs = el('div', 'bs');
-  (m.filas || []).flat().forEach(f => { let b; if (f.url) { if (!/^https:\/\/(wa\.me|app\.uccsl\.com|docs\.google\.com)\//.test(f.url) && !/^tel:\+34\d{9}$/.test(f.url) && !VIDEO.test(f.url)) return; b = el('a'); b.href = f.url; b.target = '_blank'; b.rel = 'noopener'; } else { b = el('button'); b.disabled = !!enCurso; b.onclick = () => pulsar(m, f.callback_data); }
+  (m.filas || []).flat().forEach(f => { let b; if (f.url) { if (!/^https:\/\/(wa\.me|app\.uccsl\.com|docs\.google\.com)\//.test(f.url) && !/^tel:\+34\d{9}$/.test(f.url) && !VIDEO.test(f.url) && !(/^Sacar teléfono/.test(f.text) && /^https:\/\//.test(f.url))) return; b = el('a'); b.href = f.url; b.target = '_blank'; b.rel = 'noopener'; } else { b = el('button'); b.disabled = !!enCurso; b.onclick = () => pulsar(m, f.callback_data); }
    if (/^(Aplicar|Abrir W|Aprobar|Sí|Elegir)/.test(f.text)) b.className = 'pri'; b.textContent = f.text; bs.append(b); }); const cp = el('button', 'sec', 'Copiar'); cp.onclick = () => copiar(cuerpo, cp); bs.append(cp); return [d0, bs]; }
  if (!lista.length && !esp) { const e = yo || EQ[sel][0], solo = yo || EQ[sel].length < 2; lista.push(c.ult === null && !fallo ? el('p', 'hola peq', 'Abriendo la conversación…') : el('div', 'hola', '', cara(e), el('h3', '', solo ? 'Hola, soy ' + e.nombre : PL[sel][0]), el('p', 'peq', solo ? e.hace : PL[sel][1]), el('p', 'peq', solo ? 'Elige una de las opciones de abajo o escríbeme.' : 'Escribe lo que necesitas y lo hace quien corresponda.'))); }
  if (esp) { const e = el('div', 'of puntos', '', el('i'), el('i'), el('i')); e.setAttribute('aria-label', 'Trabajando'); lista.push(e); }
@@ -447,9 +448,9 @@ function verChat() {
 function elegirA(id) { abrirPersona(sel, id); }
 const avisa = t => { $('nota').hidden = !t; $('nota').textContent = t || ''; };
 async function hacer(k, f, a) { const c = chat(k); c.vivo = true; enCurso = k; QU[k] = (f === 'ordenEdificio' ? a[3] : EL[k]) || ''; ultimoUso = Date.now(); if (sel === k) { avisa(''); pest = 'chat'; } luz(k, true); pintar();
- try { const r = await srv(f, ...a); if (r.ocupada) { avisa('La oficina está terminando otra cosa. Prueba otra vez en un minuto.'); return null; } c.m.push(...r.m); c.ult = r.ult; if (D?.plantas[k]) D.plantas[k].ult = r.ult; if (r.nota) avisa(r.nota); if (r.cola) srv('trabajarCola').catch(nada); return r; }
+ try { const r = await srv(f, ...a); if (r.ocupada) { avisa('Estamos cerrando otro encargo. Vuelve a enviarlo en unos segundos.'); return null; } c.m.push(...r.m); c.ult = r.ult; if (D?.plantas[k]) D.plantas[k].ult = r.ult; if (r.nota) avisa(r.nota); if (r.cola) srv('trabajarCola').catch(nada); return r; }
  catch (e) { const t = String(e?.message || e).replace(/^Error: /, '').slice(0, 200); c.m.push({texto:'No sé si ha terminado: ' + t + '\nMira si se ha guardado algo antes de repetirlo.'}); return {}; }
- finally { enCurso = ''; c.v++; luz(k, false); c.m.forEach(m => m.h ??= ahoraH()); guardaChat(k); if (D) D.leido = 0; pintar(); latir(); setTimeout(sigue, 0); } }
+ finally { if (c.m.some(m => m.prov)) { c.m = c.m.filter(m => !m.prov); c.m.forEach(m => { if (esAcuse(m)) m.visto = 1; }); } enCurso = ''; c.v++; luz(k, false); c.m.forEach(m => m.h ??= ahoraH()); guardaChat(k); if (D) D.leido = 0; pintar(); latir(); setTimeout(sigue, 0); } }
 // Si ya hay un encargo saliendo, el siguiente espera su turno y se manda solo
 const COLA = [];
 async function sigue() { if (enCurso || !COLA.length) return; const [t, foto, k, q] = COLA.shift(); q.enCola = 0; q.est = ''; chat(k).v++; if (!await mandar(t, foto, k, q)) { q.est = 'No se ha enviado.'; q.mal = 1; q.b = foto; q.enCola = 1; chat(k).v++; if (vista === 'depto') verChat(); } }
@@ -465,6 +466,7 @@ async function otraFoto(q, k) { if (enCurso) return; const c = chat(k), i = c.m.
 async function mandar(t, foto, k = sel, q) { t = t.trim(); if ((enCurso && q) || (!t && !foto)) return false; const c = chat(k), voz = !!q, quien = q?.a ?? (EL[k] || ''); if (!FIJO[k]) EL[k] = '';
  if (!q) { q = {yo:t, foto:foto ? 'data:image/jpeg;base64,' + foto : ''}; q.a = quien; c.m.push(q); if (k === sel) $('txt').value = ''; BORR[k] = ''; if (enCurso) { q.enCola = 1; q.est = 'Se envía en cuanto salga el encargo anterior'; COLA.push([t, foto, k, q]); c.vivo = true; c.v++; pintar(); return true; } } c.v++;
  let visto = ''; if (foto) { const l = await miraFoto(q, foto, k); if (l === null) { setTimeout(sigue, 0); return true; } if (l) { visto = l; foto = ''; } }
+ if (t[0] !== '/') { const e = quienEs(k, quien); c.m.push({texto:(e ? e.nombre + ' · ' + e.puesto + '\n\n' : '') + 'Recibido. ' + (e ? 'Lo reviso y te respondo' : 'Lo revisamos y te respondemos') + ' aquí mismo.', h:ahoraH(), prov:1}); c.v++; }
  const r = await hacer(k, 'ordenEdificio', [k, t, foto || '', quien, visto], true); if (r) return true;
  if (voz) return false; c.m.splice(c.m.indexOf(q), 1); c.v++; if (foto) ponFoto(foto, k); if (sel === k && !$('txt').value) $('txt').value = t; else BORR[k] = t; verChat(); return false; }
 async function pulsar(m, dato) { if (enCurso) return; const r = await hacer(sel, 'botonEdificio', [sel, dato, m.mid || 0]); if (r?.quitar) { m.filas = []; chat(sel).v++; verChat(); } if (/^(corregir|nunca|hecho):/.test(dato)) $('txt').focus(); }
@@ -588,7 +590,7 @@ if (avPuede) {
   if (avLee() && Notification.permission === 'granted') { AV.si = true; verAvisos(); avReg().then(async r => { const s = await r.pushManager.getSubscription(); if (!s || s.endpoint.slice(-40) !== avLee()) await avApunta(r); }).catch(nada); }
 }
 // La app se pone al día sola: si hay una versión nueva y no estás a medias de nada, se recarga
-const VERSION = 'df10eada9009', ocupado = () => !!(enCurso || COLA.length || (abierto && Date.now() - ultimoUso < 3e5) || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
+const VERSION = 'ea50ece2c208', ocupado = () => !!(enCurso || COLA.length || (abierto && Date.now() - ultimoUso < 3e5) || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
 let mirando = 0, hayNueva = '';
 async function miraVersion() {
   if (mirando || document.hidden) return; mirando = 1;
@@ -599,7 +601,7 @@ async function miraVersion() {
   } catch {} mirando = 0;
 }
 document.addEventListener('visibilitychange', miraVersion); setInterval(miraVersion, 120000); setTimeout(miraVersion, 1500);
-$('uso').append(el('p', 'peq', 'Versión de la app: 28 de diciembre a las 14:12'));
+$('uso').append(el('p', 'peq', 'Versión de la app: 28 de diciembre a las 14:14'));
 
 $('pausa').onclick = async () => { const b = $('pausa'), e = b.lastElementChild; b.disabled = true; e.textContent = '…'; try { const r = await srv('pausarEdificio', !pulso.parada); pulso.parada = r.parada; fallo = ''; } catch (x) { fallo = errF(x); } pintar(); };
 const tapar = si => { $('todo').classList.toggle('oculto', si); $('ocultar').setAttribute('aria-pressed', si); $('ocultar').lastElementChild.textContent = si ? 'Sí' : 'No'; try { localStorage.ucc = si ? '1' : ''; } catch {} };

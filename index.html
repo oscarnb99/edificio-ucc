@@ -668,8 +668,8 @@ async function vaciaLla() { if (llaVa || demo || !LLAP.length || sinRed()) retur
 const avisaLla = () => { const u = LLAU; if (u) chiva('Llamada apuntada', () => { LLAU = null; LLAP.push([u.t, 1, u.d]); guardaLla(); vaciaLla(); }, 'No llamé'); };
 function llamado(t) { const d = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Madrid'}).format(new Date()); LLAU = {t, d, h:Date.now()}; LLAP.push([t, '', d]); guardaLla(); setTimeout(() => { avisaLla(); vaciaLla(); }, 60); }
 document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="tel:"]'); if (a) llamado(a.href.replace(/\D/g, '').slice(-9)); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) return; vaciaLla(); if (LLAU && Date.now() - LLAU.h < 36e5) avisaLla(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) return; vaciaEnv(); if (ENVU && Date.now() - ENVU.t < 36e5) avisaEnv(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; vaciaLla(); if (LLAU && Date.now() - LLAU.h < 36e5) avisaLla(); LLAU = null; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; vaciaEnv(); if (ENVU && Date.now() - ENVU.t < 36e5) avisaEnv(); ENVU = null; });
 function pintaEnv() {
   const E = F.env, o = []; if (!E) return [el('p', 'peq', 'Preparando los mensajes…'), el('div', 'hue')]; if (E.fallo) return [el('p', 'peq', E.fallo)]; const fuera = (t, u, c) => { const a = el('a', c, t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; };
   const nom = x => x.n ? x.n.split(/[ ,]/)[0] : 'Propietario', telB = t => t.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4');
@@ -913,7 +913,7 @@ if (avPuede) {
   if (avLee() && Notification.permission === 'granted') { AV.si = true; verAvisos(); avReg().then(async r => { const s = await r.pushManager.getSubscription(); if (!s || s.endpoint.slice(-40) !== avLee()) await avApunta(r); }).catch(nada); }
 }
 // La app se pone al día sola: si hay una versión nueva y no estás a medias de nada, se recarga
-const VERSION = '8500fb80201f', ocupado = () => !!(enCurso || COLA.length || (abierto && Date.now() - ultimoUso < 3e5) || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
+const VERSION = '36fa5eef26b7', ocupado = () => !!(enCurso || COLA.length || (abierto && Date.now() - ultimoUso < 3e5) || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
 let mirando = 0, hayNueva = '';
 async function miraVersion() {
   if (mirando || document.hidden) return; mirando = 1;
@@ -924,7 +924,7 @@ async function miraVersion() {
   } catch {} mirando = 0;
 }
 document.addEventListener('visibilitychange', miraVersion); setInterval(miraVersion, 120000); setTimeout(miraVersion, 1500);
-$('uso').append(el('p', 'peq', 'Versión de la app: 2 de enero a las 15:11'));
+$('uso').append(el('p', 'peq', 'Versión de la app: 2 de enero a las 15:30'));
 
 $('pausa').onclick = async () => { const b = $('pausa'), e = b.lastElementChild; b.disabled = true; e.textContent = '…'; try { const r = await srv('pausarEdificio', !pulso.parada); pulso.parada = r.parada; fallo = ''; } catch (x) { fallo = errF(x); } pintar(); };
 const tapar = si => { $('todo').classList.toggle('oculto', si); $('ocultar').setAttribute('aria-pressed', si); $('ocultar').lastElementChild.textContent = si ? 'Sí' : 'No'; try { localStorage.ucc = si ? '1' : ''; } catch {} };

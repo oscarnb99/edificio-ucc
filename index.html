@@ -609,7 +609,7 @@ function pintaEnv() {
 }
 // ── Muse (Meta) ve las estadísticas de sus cuentas; Marketing trabaja con lo que Muse contesta
 const MUSE = 'Revisa las estadísticas de mi cuenta profesional de Instagram de los últimos 30 días. Usa solo datos que puedas ver, no inventes nada, y si algo no lo ves, dilo. Contéstame en menos de 3.000 caracteres con:\n1. Seguidores, alcance, visualizaciones y visitas al perfil, y cómo han cambiado.\n2. Mis 10 últimos reels: fecha, primeras palabras, visualizaciones, alcance, me gusta, comentarios, guardados, compartidos, seguidores ganados y retención media.\n3. Días y horas con más actividad, edades y ciudades de mi público.\n4. Preguntas que se repiten en los comentarios, sin nombres ni datos personales.';
-function verMuse(b) { abreMenu(b, {titulo:'Muse mira tus estadísticas y Marketing trabaja con ellas.', ops:[{t:'1. Copiar la pregunta para Muse', i:'copiar', f:() => { const x = el('button'); copiar(MUSE, x); chiva(x.textContent === 'Copiado' ? 'Copiada. Pégala en Muse y copia su respuesta.' : 'No se ha podido copiar'); }}, {t:'2. Pegar lo que ha contestado', i:'nota', f:async () => {
+function verMuse(b) { abreMenu(b, {titulo:'Muse mira tus estadísticas y Marketing trabaja con ellas.', ops:[{t:'Conectar Muse con Marketing', i:'equipo', f:() => chiva('Abre Telegram, entra en Marketing y escribe /muse.')}, {t:'A mano: copiar la pregunta', i:'copiar', f:() => { const x = el('button'); copiar(MUSE, x); chiva(x.textContent === 'Copiado' ? 'Copiada. Pégala en Muse y copia su respuesta.' : 'No se ha podido copiar'); }}, {t:'A mano: pegar lo que ha contestado', i:'nota', f:async () => {
   let t = ''; try { t = String(await Promise.race([navigator.clipboard.readText(), new Promise(r => setTimeout(r, 15000, ''))])).trim(); } catch {} if (t === MUSE.trim()) { chiva('Eso es la pregunta. Copia primero la respuesta de Muse.'); return; }
   EL.contenido = 'nico'; FIJO.contenido = 1; if (sel !== 'contenido') return; pest = 'chat'; pintar(); $('txt').value = ('Informe de Muse con los datos de mis cuentas. Apunta las cifras que falten en mis vídeos, dime qué repetir y qué dejar, y dame 3 ideas con su gancho.\n\n' + t).slice(0, 4000); $('txt').dispatchEvent(new Event('input', {bubbles:true})); $('txt').focus(); if (!t) chiva('Pega aquí debajo la respuesta de Muse.'); }}]}); }
 async function leer() { if (cargando) return; cargando = true; try { D = await srv('datosEdificio'); try { localStorage.uccDatos = JSON.stringify(D); } catch {} D.leido = Date.now(); fallo = ''; } finally { cargando = false; } }
@@ -838,7 +838,7 @@ if (avPuede) {
   if (avLee() && Notification.permission === 'granted') { AV.si = true; verAvisos(); avReg().then(async r => { const s = await r.pushManager.getSubscription(); if (!s || s.endpoint.slice(-40) !== avLee()) await avApunta(r); }).catch(nada); }
 }
 // La app se pone al día sola: si hay una versión nueva y no estás a medias de nada, se recarga
-const VERSION = '6907636cf240', ocupado = () => !!(enCurso || COLA.length || (abierto && Date.now() - ultimoUso < 3e5) || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
+const VERSION = '79053b2ae121', ocupado = () => !!(enCurso || COLA.length || (abierto && Date.now() - ultimoUso < 3e5) || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
 let mirando = 0, hayNueva = '';
 async function miraVersion() {
   if (mirando || document.hidden) return; mirando = 1;
@@ -849,7 +849,7 @@ async function miraVersion() {
   } catch {} mirando = 0;
 }
 document.addEventListener('visibilitychange', miraVersion); setInterval(miraVersion, 120000); setTimeout(miraVersion, 1500);
-$('uso').append(el('p', 'peq', 'Versión de la app: 2 de enero a las 11:20'));
+$('uso').append(el('p', 'peq', 'Versión de la app: 2 de enero a las 11:37'));
 
 $('pausa').onclick = async () => { const b = $('pausa'), e = b.lastElementChild; b.disabled = true; e.textContent = '…'; try { const r = await srv('pausarEdificio', !pulso.parada); pulso.parada = r.parada; fallo = ''; } catch (x) { fallo = errF(x); } pintar(); };
 const tapar = si => { $('todo').classList.toggle('oculto', si); $('ocultar').setAttribute('aria-pressed', si); $('ocultar').lastElementChild.textContent = si ? 'Sí' : 'No'; try { localStorage.ucc = si ? '1' : ''; } catch {} };

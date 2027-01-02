@@ -169,8 +169,8 @@ h1,h2,h3,.cif,#num strong,#et button,#nav em,.av{font-family:Poppins,Figtree,san
 .fil.gr,.fil.nu,.nada{border-radius:20px}.fil.gr,.nada{background:var(--sup);box-shadow:var(--luz)}.fil.gr{padding:14px 14px 14px 16px}
 .fil.nu .av{border:2px solid #fff}
 /* resumen de Hoy */
-#res{border-radius:26px;padding:20px;background:linear-gradient(150deg,#2b6789,#1b4259 78%);box-shadow:var(--luz),0 12px 32px #0a1a2666;display:grid;gap:18px}#res>p{font:600 20px/1.32 Poppins,Figtree,sans-serif;letter-spacing:-.01em;text-wrap:pretty}
-#res .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ffffff2b;padding-top:14px}#res .tres>div{padding-left:14px;border-left:1px solid #ffffff2b}#res .tres>div:first-child{padding:0;border:0}#res .cif{display:block;font-size:30px;line-height:1.1}#res small{font-size:14px;color:#d8e8f2;line-height:1.3}
+#res{border-radius:26px;padding:20px;background:linear-gradient(150deg,#2b6789,#1b4259 78%);box-shadow:var(--luz),0 12px 32px #0a1a2666;display:grid;gap:18px}#res>p{font-size:16px;line-height:1.4;text-wrap:pretty}
+#anillo{display:grid;grid-template-columns:148px minmax(0,1fr);gap:18px;align-items:center}#anillo .ani{position:relative;width:148px;height:148px}#anillo svg{display:block;width:100%;height:100%;transform:rotate(-90deg)}#anillo circle{fill:none;stroke:#112838;stroke-width:14}#anillo .va{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.22,.8,.3,1),opacity .2s}.oculto #anillo .va{visibility:hidden}#anillo .cen{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;font-size:15px;line-height:1.25;color:#d8e8f2}#anillo .cen .cif{font-size:44px;line-height:1;color:#fff}#anillo h3{font-size:21px;line-height:1.25;text-wrap:balance}#anillo p{margin-top:6px;font-size:14px;line-height:1.4;color:#d8e8f2}@media(max-width:360px){#anillo{grid-template-columns:116px minmax(0,1fr);gap:14px}#anillo .ani{width:116px;height:116px}#anillo .cen .cif{font-size:34px}#anillo h3{font-size:18px}}#res .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ffffff2b;padding-top:14px}#res .tres>div{padding-left:14px;border-left:1px solid #ffffff2b}#res .tres>div:first-child{padding:0;border:0}#res .tres .cif{display:block;font-size:20px;line-height:1.2}#res small{font-size:14px;color:#d8e8f2;line-height:1.3}
 .sinc{display:flex;align-items:center;gap:8px}.sinc::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sky);flex:none}.sinc.mal::before{background:none;border:2px solid var(--sua)}
 .tar{background:var(--sup);border-radius:22px;box-shadow:var(--luz);overflow:hidden}.tar>.fil{border-radius:0;padding:16px 14px 14px 16px;align-items:start}.tar>.fil>.ic{align-self:center}.tar .de{display:block;font-style:normal;font-size:13.5px;font-weight:500;color:#a9d4f0;line-height:1.3}.tar .fil b{display:block;font:600 17px/1.3 Poppins,Figtree,sans-serif;margin-bottom:4px}.tar small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tar>.acc{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:48px;padding:8px 16px;border:0;border-top:1px solid #ffffff17;background:#ffffff0a;font-weight:600;font-size:15px;text-align:left;color:#cfe6f6}.tar>.acc .ic{width:20px;height:20px}.tar>.acc:active{background:#ffffff1c}
@@ -363,16 +363,32 @@ function pintar() {
   verMas(); $('pie').textContent = !D ? '' : `${pulso?.llamadas ?? 0} de ${pulso?.tope ?? 150} consultas a Claude. Datos de las ${D.hora}.`;
 }
 const HOYN = [];
+// El anillo: solo lo que hace Óscar. Va del valor anterior al nuevo; si no hay dato, lo dice
+const ANI = {q:0, n:0}, SVG = (t, a) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+function anillo() {
+  const hoy = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Madrid'}).format(new Date()), x = D.hoy === hoy && D.mio && Number.isInteger(D.mio.falta) ? D.mio : null, viejo = D.hoy !== hoy || D.viejo && !fallo && !D.mio;
+  const L = 389.56, g = SVG('svg', {viewBox:'0 0 140 140', 'aria-hidden':'true'}), va = SVG('circle', {cx:70, cy:70, r:62, class:'va', 'stroke-dasharray':L}), c = el('div', 'cen'), t = el('div', 'txt'); g.append(SVG('circle', {cx:70, cy:70, r:62}), va);
+  const an = el('div', 'ani'); an.append(g, c); let q = 0;
+  if (!x) { c.append(el('span', '', 'Sin datos')); t.append(el('h3', '', viejo ? 'Leyendo tu día…' : 'No he podido leer lo que te falta hoy')); }
+  else {
+    const h = x.w + x.l + x.s, T = h + x.falta, pl = (n, a, b) => n + ' ' + (n === 1 ? a : b), b = el('b', 'cif', String(h)); q = T ? h / T : 0; b.de = ANI.n; if (b.de !== h) cuenta(b, h); ANI.n = h;
+    c.classList.add('priv'); c.append(b, el('span', '', T ? 'de ' + T : 'hechas'));
+    t.append(el('h3', 'priv', x.falta ? 'Te falta' + (x.falta === 1 ? '' : 'n') + ' ' + x.falta + ' para cerrar el día' : h ? 'Día cerrado' : 'Hoy no tienes nada previsto'), el('p', 'priv', [pl(x.w, 'WhatsApp', 'WhatsApps'), pl(x.l, 'llamada', 'llamadas'), pl(x.s, 'seguimiento', 'seguimientos')].join(', ')));
+  }
+  const pon = v => { va.style.strokeDashoffset = L * (1 - v); va.style.opacity = v ? 1 : 0; }; pon(x ? ANI.q : 0);
+  if (x && ANI.q !== q) { requestAnimationFrame(() => requestAnimationFrame(() => pon(q))); ANI.q = q; }
+  const o = el('div', '', '', an, t); o.id = 'anillo'; return o;
+}
 const fila = (cl, izq, t, s, f) => { const b = el('button', 'fil ' + cl, '', izq, el('span', '', '', el('b', '', t), ...[].concat(s || []).map(x => el('small', 'priv', x))), ico('der')); b.onclick = f; return b; };
 function verHoy() {
-  const tra = enCurso || pulso?.trabaja, tq = enCurso ? QU[enCurso] : pulso?.quien; if (ocupa()) return; if (!cambio('hoy', [D?.plantas, D?.hoy, D?.hora, !!fallo, !pulso, [...NU], tra, tq, pulso?.parada, fallo && !D])) return;
+  const tra = enCurso || pulso?.trabaja, tq = enCurso ? QU[enCurso] : pulso?.quien; if (ocupa()) return; if (!cambio('hoy', [D?.plantas, D?.mio, D?.hoy, D?.hora, !!fallo, !pulso, [...NU], tra, tq, pulso?.parada, fallo && !D])) return;
   const h = +new Intl.DateTimeFormat('es-ES', {hour:'numeric', hourCycle:'h23', timeZone:'Europe/Madrid'}).format(new Date()), f = new Intl.DateTimeFormat('es-ES', {weekday:'long', day:'numeric', month:'long', timeZone:'Europe/Madrid'}).format(new Date());
   const pide = el('button', 'pide', '', el('span', '', 'Pídele algo a Carmen'), el('b', '', '', ico('enviar'))); pide.onclick = () => aCarmen(true);
   const pen = D ? ['correo','direccion','atencion','seguimiento','captacion'].filter(k => D.plantas[k]?.n > 0).map(k => [k, D.plantas[k].n, D.plantas[k].que[D.plantas[k].n === 1 ? 0 : 1].replace(/ (para )?hoy$/, '')]) : [];
   const o = [el('div', '', '', el('h2', '', h < 6 || h >= 21 ? 'Buenas noches, Óscar' : h < 14 ? 'Buenos días, Óscar' : 'Buenas tardes, Óscar'), el('p', 'peq sinc' + (fallo || !pulso ? ' mal' : ''), f[0].toUpperCase() + f.slice(1) + (pulso?.parada ? '. ' + estado() : D ? '. Datos de las ' + D.hora : '')))];
   if (D) { const fr = pen.slice(0, 3).map(x => x[1] + ' ' + x[2]), hechos = ORDEN.reduce((a, k) => a + (D.plantas[k]?.hoy || 0), 0), tot = pen.reduce((a, x) => a + x[1], 0);
-    const c = [[tot, 'pendiente' + (tot === 1 ? '' : 's')], [hechos, 'hecho' + (hechos === 1 ? '' : 's') + ' hoy'], [NU.size, 'sin leer']].map(([n, t], i) => { const b = el('b', 'cif', String(n)); b.de = HOYN[i] || 0; if (b.de !== n) cuenta(b, n); HOYN[i] = n; return el('div', '', '', b, el('small', '', t)); });
-    o.push(el('div', '', '', el('p', 'priv', fr.length ? 'Tienes ' + (fr.length > 1 ? fr.slice(0, -1).join(', ') + ' y ' + fr.at(-1) : fr[0]) + '.' : NU.size ? 'Nada pendiente. Tu equipo te ha dejado respuestas por leer.' : 'Lo tienes todo al día.'), el('div', 'tres', '', ...c))); o.at(-1).id = 'res'; }
+    const c = [[tot, 'pendiente' + (tot === 1 ? '' : 's')], [hechos, 'del equipo'], [NU.size, 'sin leer']].map(([n, t], i) => { const b = el('b', 'cif', String(n)); b.de = HOYN[i] || 0; if (b.de !== n) cuenta(b, n); HOYN[i] = n; return el('div', '', '', b, el('small', '', t)); });
+    o.push(el('div', '', '', anillo(), el('p', 'priv', fr.length ? 'Tienes ' + (fr.length > 1 ? fr.slice(0, -1).join(', ') + ' y ' + fr.at(-1) : fr[0]) + '.' : NU.size ? 'Nada pendiente. Tu equipo te ha dejado respuestas por leer.' : 'Lo tienes todo al día.'), el('div', 'tres', '', ...c))); o.at(-1).id = 'res'; }
   o.push(pide);
   const blo = (t, l) => l.length && o.push(el('div', 'blo', '', t && el('h3', '', t), ...l));
   if (tra && PL[tra]) { const p = quienEs(tra, tq); blo('Trabajando ahora', [fila('gr', cara(p || {nombre:PL[tra][0]}), p ? p.nombre + ' · ' + PL[tra][0] : PL[tra][0], p ? p.puesto : 'Con un encargo', () => tocar(tra))]); }
@@ -638,13 +654,20 @@ async function vaciaEnv() { if (envVa || demo || !ENVP.length || sinRed()) retur
 const avisaEnv = () => { const u = ENVU; if (u) chiva('Apuntado como enviado a ' + u.n, () => noEnviado(u.id), 'No lo envié'); };
 function enviado(id, n) { ENVU = {id, n, t:Date.now()}; ENVP.push([id, '']); guardaEnv(); if (F.env) { const x = F.env.l.find(y => y.id === id); if (x) { F.env.l = F.env.l.filter(y => y !== x); F.env.total--; F.env.hechos.unshift({id, n, h:ahoraH().slice(11)}); } } setTimeout(() => { if (pest === 'datos') pintaFich(); avisaEnv(); vaciaEnv(); }, 60); }
 async function noEnviado(id) { ENVU = null; ENVP.push([id, 1]); guardaEnv(); if (F.env) { F.env.hechos = F.env.hechos.filter(x => x.id !== id); pintaFich(); } await vaciaEnv(); }
+// Las llamadas: al pulsar «Llamar» se apunta; si no se llegó a hablar, se quita. Espera aquí si no hay internet
+let LLAP = [], LLAU = null, llaVa = 0; try { LLAP = JSON.parse(localStorage.uccLla || '[]'); } catch {} const guardaLla = () => { try { localStorage.uccLla = JSON.stringify(LLAP); } catch {} };
+async function vaciaLla() { if (llaVa || demo || !LLAP.length || sinRed()) return; llaVa = 1; try { while (LLAP.length) { try { await srv('llamadaEdificio', ...LLAP[0]); } catch { break; } LLAP.shift(); guardaLla(); if (D) D.leido = 0; } } finally { llaVa = 0; } if (!LLAP.length) latir(); }
+const avisaLla = () => { const u = LLAU; if (u) chiva('Llamada apuntada', () => { LLAU = null; LLAP.push([u.t, 1, u.d]); guardaLla(); vaciaLla(); }, 'No llamé'); };
+function llamado(t) { const d = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Madrid'}).format(new Date()); LLAU = {t, d, h:Date.now()}; LLAP.push([t, '', d]); guardaLla(); setTimeout(() => { avisaLla(); vaciaLla(); }, 60); }
+document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="tel:"]'); if (a) llamado(a.href.replace(/\D/g, '').slice(-9)); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; vaciaLla(); if (LLAU && Date.now() - LLAU.h < 36e5) avisaLla(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; vaciaEnv(); if (ENVU && Date.now() - ENVU.t < 36e5) avisaEnv(); });
 function pintaEnv() {
   const E = F.env, o = []; if (!E) return [el('p', 'peq', 'Preparando los mensajes…'), el('div', 'hue')]; if (E.fallo) return [el('p', 'peq', E.fallo)]; const fuera = (t, u, c) => { const a = el('a', c, t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; };
   const nom = x => x.n ? x.n.split(/[ ,]/)[0] : 'Propietario', telB = t => t.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4');
   o.push(el('h3', '', E.total ? (E.total === 1 ? '1 mensaje listo' : E.total + ' mensajes listos') + ' para enviar' : 'No hay mensajes por enviar'));
   E.l.filter(x => /^https:\/\/wa\.me\/34\d{9}\?text=/.test(x.url)).forEach((x, i) => { const a = fuera('', x.url, 'env pri'); a.append(ico('enviar'), 'Enviar por WhatsApp'); a.onclick = () => enviado(x.id, nom(x)); const d = el('details', '', '', el('summary', '', 'Ver el mensaje'), el('p', 'priv', x.msj)); d.open = !i;
-    const c = el('div', 'it car', '', el('div', '', '', el('b', 'priv', x.n || 'Propietario sin nombre'), el('span', 'tl priv', telB(x.tel)), el('small', '', [x.t, x.s].filter(Boolean).join(' · ')), x.ojo && el('small', 'ojo', x.ojo)), d, a), copia = {t:'Copiar', i:'copiar', f:() => { const b = el('button'); copiar(x.msj, b); chiva(b.textContent === 'Copiado' ? 'Mensaje copiado' : 'No se ha podido copiar'); }}, llama = {t:'Llamar', i:'llamar', f:() => { location.href = 'tel:+34' + x.tel; }};
+    const c = el('div', 'it car', '', el('div', '', '', el('b', 'priv', x.n || 'Propietario sin nombre'), el('span', 'tl priv', telB(x.tel)), el('small', '', [x.t, x.s].filter(Boolean).join(' · ')), x.ojo && el('small', 'ojo', x.ojo)), d, a), copia = {t:'Copiar', i:'copiar', f:() => { const b = el('button'); copiar(x.msj, b); chiva(b.textContent === 'Copiado' ? 'Mensaje copiado' : 'No se ha podido copiar'); }}, llama = {t:'Llamar', i:'llamar', f:() => { llamado(x.tel); location.href = 'tel:+34' + x.tel; }};
     o.push(desliza(c, {der:[llama], izq:[copia], menu:() => ({titulo:nom(x) + ' · ' + telB(x.tel), ops:[{t:'Enviar por WhatsApp', i:'enviar', f:() => a.click()}, {...copia, t:'Copiar el mensaje'}, llama]})})); });
   if (E.hechos.length) o.push(el('h3', '', 'Enviados hoy'), el('div', 'lisE', '', ...E.hechos.map(x => { const b = el('button', 'sec', 'No lo envié'); b.onclick = () => noEnviado(x.id); return el('div', '', '', el('span', 'priv', x.h + ' · ' + corto(x.n, 40)), b); })));
   if (E.sin) { o.push(el('h3', '', E.sin === 1 ? 'Falta 1 teléfono' : 'Faltan ' + E.sin + ' teléfonos'), el('p', 'peq', 'Para traerlos todos de una vez: en BetterPlace pulsa «Excel con teléfonos» y súbelo en tu app de captación, en «Importar de BetterPlace». Los mensajes aparecen aquí solos.'), el('div', 'bs', '', fuera('1. Abrir BetterPlace', 'https://betterplaceapp.com/', 'btE'), fuera('2. Subir el Excel', 'https://ucc-captacion.web.app/', 'btE')));
@@ -882,7 +905,7 @@ if (avPuede) {
   if (avLee() && Notification.permission === 'granted') { AV.si = true; verAvisos(); avReg().then(async r => { const s = await r.pushManager.getSubscription(); if (!s || s.endpoint.slice(-40) !== avLee()) await avApunta(r); }).catch(nada); }
 }
 // La app se pone al día sola: si hay una versión nueva y no estás a medias de nada, se recarga
-const VERSION = '206dda218e9e', ocupado = () => !!(enCurso || COLA.length || (abierto && Date.now() - ultimoUso < 3e5) || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
+const VERSION = '85cf679ba282', ocupado = () => !!(enCurso || COLA.length || (abierto && Date.now() - ultimoUso < 3e5) || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
 let mirando = 0, hayNueva = '';
 async function miraVersion() {
   if (mirando || document.hidden) return; mirando = 1;
@@ -893,7 +916,7 @@ async function miraVersion() {
   } catch {} mirando = 0;
 }
 document.addEventListener('visibilitychange', miraVersion); setInterval(miraVersion, 120000); setTimeout(miraVersion, 1500);
-$('uso').append(el('p', 'peq', 'Versión de la app: 2 de enero a las 14:25'));
+$('uso').append(el('p', 'peq', 'Versión de la app: 2 de enero a las 14:54'));
 
 $('pausa').onclick = async () => { const b = $('pausa'), e = b.lastElementChild; b.disabled = true; e.textContent = '…'; try { const r = await srv('pausarEdificio', !pulso.parada); pulso.parada = r.parada; fallo = ''; } catch (x) { fallo = errF(x); } pintar(); };
 const tapar = si => { $('todo').classList.toggle('oculto', si); $('ocultar').setAttribute('aria-pressed', si); $('ocultar').lastElementChild.textContent = si ? 'Sí' : 'No'; try { localStorage.ucc = si ? '1' : ''; } catch {} };

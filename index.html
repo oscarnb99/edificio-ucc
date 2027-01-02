@@ -219,6 +219,11 @@ h1,h2,h3,.cif,#num strong,#et button,#nav em,.av{font-family:Poppins,Figtree,san
 .leyC{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15.5px}.leyC i{width:14px;height:14px;border-radius:4px}.leyC small,.linC small{display:block;font-size:13.5px;color:var(--sua);font-weight:400}.leyC b,.mesC b,.linC b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mesC{display:grid;grid-template-columns:84px minmax(0,1fr) 78px;gap:10px;align-items:center;font-size:14.5px;min-height:30px}.mesC b{text-align:right}
 .panC .linC{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:10px;align-items:center;min-height:52px;padding:6px 0;border:0;border-top:1px solid #ffffff1c;background:none;text-align:left;font-size:15.5px;line-height:1.3}.panC .linC .ic{width:18px;height:18px;color:var(--sky)}
+/* ═══ meta de captaciones ═══ */
+#et #capt{background:#fff;color:var(--navy);border-color:#fff}#capt b{font-family:Poppins,Figtree,sans-serif;font-weight:600}
+.hojaC .cap1{font:600 26px/1.2 Poppins,Figtree,sans-serif;color:var(--navy);padding-bottom:0}.hojaM .fue,.hojaM .fue:is(:hover,:active){background:var(--navy);color:#fff;margin:6px 0}.hojaM .fue .ic{color:#fff}.hojaM .fue:disabled{opacity:.6}.hojaM .cen{justify-content:center}.hojaM .fue:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.capL{margin:4px 8px 8px;border-radius:13px;background:#e9f0f5;padding:4px 14px}.capL>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;font-size:15px}.capL>div+div{border-top:1px solid #11283818}.capL span{min-width:0;overflow-wrap:anywhere}.capL small{flex:none;color:#3d5b6d;font-size:14px}
+.hojaC form{padding:0 6px 4px}.hojaC label{display:block;margin-bottom:8px}.hojaC label span{display:block;font-size:14px;font-weight:600;color:#3d5b6d;padding:0 8px}.hojaC label input{min-height:50px;min-width:0;-webkit-appearance:none;appearance:none;text-align:left;color-scheme:light}.hojaC .err{min-height:20px;padding:2px 8px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js":"sha384-wOjwauvHlJO7K6APr7FmMGH2nupQa3Ndzas9bJZhsAMOK055efJud8ns4aYmASKv","https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js":"sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js":"sha384-9ItPPH2vgKbkvgrqTKq7ptGYe+WuAnqlZtlqleJW4/CJjnM5R7C+efD6iS7ADPJ9","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js":"sha384-S52/WAm3DaIIFna675h5dmavqea/akLlPFtPdnzgWWhnz+/nMqR6PPsSXPOd8Gpw","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js":"sha384-aJoe4qqS/DgF2jh9njAuvA6QIveJYoCuYOfYjdFY8P3eawzmc9bEQ40jq2TvOyuP"}}</script>
 </head><body>
@@ -301,7 +306,7 @@ function ir(v, k, sinHistoria, abrir) {
   for (const x of ['hoy','equipo','mas','depto']) $('v-' + x).hidden = x !== v;
   if (cambia && !sinHistoria) try { google.script.history.push({v, k:v === 'depto' ? sel : '', a:ab}, v === 'depto' ? {planta:sel} : {}); } catch {}
   pintar(); if (cambia && v !== 'depto' && v !== 'edificio') $('v-' + v).scrollTop = 0;
-  if (v === 'depto') { if (!pulso?.trabaja) subir(sel); TD.acercar(sel); } else if (antes === 'depto' || v === 'edificio') TD.verTodo();
+  if (v === 'depto') { TD.acercar(sel); } else if (antes === 'depto' || v === 'edificio') TD.verTodo();
   TD.pintar(); if (cambia && antes) mover(antes, eraSel, eraAb, arriba);
 }
 function mover(antes, eraSel, eraAb, arriba) {
@@ -597,6 +602,28 @@ function abreMenu(marca, {titulo, ops}, x, y) {
   if (!chico()) { const r = marca?.getBoundingClientRect(); c.style.left = Math.max(8, Math.min(x ?? r.left, innerWidth - c.offsetWidth - 8)) + 'px'; c.style.top = Math.max(8, Math.min(y ?? r.bottom, innerHeight - c.offsetHeight - 8)) + 'px'; c.querySelector('button')?.focus({preventScroll:true}); }
   anima(v, [{opacity:0}, {opacity:1}], 200); anima(c, chico() ? [{transform:'translateY(100%)'}, {transform:'none'}] : [{opacity:0, transform:'scale(.94)'}, {opacity:1, transform:'none'}], chico() ? 380 : 160, 0, {easing:'cubic-bezier(.16,1,.3,1)'});
 }
+// La misma hoja, con campos: la meta de captaciones
+function abreHoja(titulo, ...x) { abreMenu(null, {titulo, ops:[]}, innerWidth / 2 - 170, 90); const c = document.querySelector('#menu .hojaM'); c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', titulo); c.classList.add('hojaC'); c.classList.toggle('oculto', $('todo').classList.contains('oculto')); c.append(...x.filter(Boolean)); return c; }
+const captOk = () => D?.capt && Number.isInteger(D.capt.n) && D.capt.meta > 0 ? D.capt : null, captTx = c => c.n + ' de ' + c.meta + (c.meta === 1 ? ' captación' : ' captaciones'), otraHoja = f => setTimeout(f, MEN ? 0 : 220);
+function guardaCapt(r) { if (D) { D.capt = r.capt; D.leido = 0; } if (F.k === 'inmuebles') F.k = ''; pintar(); }
+function verCapt() {
+  const c = captOk(); if (demo) return; if (!c) return chiva(D ? 'No he podido leer tus captaciones. Prueba en un momento.' : 'Leyendo tus datos…');
+  const op = (i, t, f, cl) => { const b = el('button', cl || '', '', ico(i), el('span', '', t)); b.onclick = () => { MEN?.(); otraHoja(f); }; return b; };
+  abreHoja('Captaciones de ' + c.ano, el('p', 'cap1 priv', captTx(c)), el('p', 'priv', c.n >= c.meta ? '¡Meta cumplida!' + (c.n > c.meta ? ' Llevas ' + (c.n - c.meta) + ' de más.' : '') : 'Te falta' + (c.meta - c.n === 1 ? '' : 'n') + ' ' + (c.meta - c.n) + ' para tu meta.'),
+    c.l.length && el('div', 'capL', '', ...c.l.map(x => el('div', '', '', el('span', 'priv', x.t), el('small', '', x.f.split('-').reverse().join('/'))))),
+    c.sin && el('p', '', (c.sin === 1 ? 'Tienes 1 vivienda captada sin fecha' : 'Tienes ' + c.sin + ' viviendas captadas sin fecha') + ': no cuenta' + (c.sin === 1 ? '' : 'n') + ' hasta que la pongas en Cartera.'),
+    op('suma', 'Nueva captación', nuevaCapt, 'fue'), op('mas', 'Cambiar la meta', cambiaMeta), op('casa', 'Ver en Cartera Inmobiliaria', () => abreDatos('inmuebles', 'inmuebles')));
+}
+function formCapt(titulo, campos, boton, manda) {
+  const di = el('p', 'err'), b = el('button', 'fue cen', '', el('span', '', boton)), f = el('form', '', '', ...campos.map(([t, i]) => el('label', '', '', el('span', '', t), i)), di, b); di.setAttribute('role', 'status'); b.type = 'submit';
+  f.onsubmit = async e => { e.preventDefault(); if (b.disabled) return; b.disabled = true; di.textContent = 'Guardando…'; try { const r = await manda(); MEN?.(); guardaCapt(r); chiva(r.nota, r.vuelta && (async () => { await srv('vueltaEdificio', r.vuelta); guardaCapt({capt:await srv('verCaptaciones')}); })); } catch (x) { di.textContent = errF(x); b.disabled = false; } };
+  abreHoja(titulo, f); if (!chico()) campos[0][1].focus({preventScroll:true});
+}
+function nuevaCapt() {
+  const hoy = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Madrid'}).format(new Date()), d = el('input'), q = el('input'), f = el('input'); d.placeholder = 'Calle, número y pueblo'; q.placeholder = 'Nombre'; d.maxLength = 160; q.maxLength = 80; d.autocomplete = q.autocomplete = 'off'; f.type = 'date'; f.value = f.max = hoy; f.required = true;
+  formCapt('Nueva captación', [['Dirección', d], ['Propietario', q], ['Firma de la nota de encargo', f]], 'Guardar', () => { if (!d.value.trim() && !q.value.trim()) throw new Error('Pon la dirección o el propietario.'); return srv('nuevaCaptacion', JSON.stringify({direccion:d.value, quien:q.value, fecha:f.value})); });
+}
+function cambiaMeta() { const c = captOk(), i = el('input'); i.type = 'text'; i.inputMode = 'numeric'; i.value = c?.meta || 15; formCapt('Meta de captaciones para ' + (c?.ano || ''), [['Notas de encargo firmadas', i]], 'Guardar meta', () => srv('metaCaptaciones', i.value.trim())); }
 const seguro = (titulo, t, f) => setTimeout(() => abreMenu(null, {titulo, ops:[{t, i:'papel', mal:1, f}, {t:'Cancelar', i:'x', f:nada}]}), MEN ? 0 : 220);
 // El aviso de abajo, con Deshacer
 let tChi; function chiva(t, vuelta, que = 'Deshacer') { let c = $('chiva'); if (!c) { c = el('div'); c.id = 'chiva'; c.setAttribute('role', 'status'); document.body.append(c); } clearTimeout(tChi); c.replaceChildren(el('span', '', t)); c.hidden = false;
@@ -693,7 +720,6 @@ async function latir() {
   if (!document.hidden && !demo) try {
     if (sinRed()) throw new Error('sin internet'); const a = pulso, n = await srv('pulsoEdificio'); fallos = 0; if (demo) return; pulso = n; if (n.trabaja) pausa = Math.min(pausa, 2000); if (n.trabaja) QU[n.trabaja] = n.quien; TD.cielo();
     for (const k in PL) luz(k, n.trabaja === k || enCurso === k);
-    if (n.trabaja && n.trabaja !== a?.trabaja) subir(n.trabaja);
     if (a?.trabaja && a.trabaja !== n.trabaja) celebrar(a.trabaja);
     if (n.recado && n.recado.t !== a?.recado?.t && a) entregar(n.recado.de, n.recado.a);
     fallo = ''; pintar();
@@ -706,7 +732,7 @@ async function latir() {
 addEventListener('online', () => { fallos = 0; fallo = ''; pintar(); latir(); }); addEventListener('offline', () => latir());
 $('aviso').lastChild.onclick = async e => { const b = e.target; b.disabled = true; b.textContent = 'Conectando…'; await latir(); b.disabled = false; b.textContent = 'Reintentar'; };
 async function celebrar(k) { if (!PL[k]) return; luz(k, true, 'hecho'); await espera(2600); luz(k, false, 'hecho'); }
-async function entregar(de, a) { if (!PL[de] || !PL[a]) return; subir(de); await espera(1500); TD.sobre(true); await espera(500); subir(a); await espera(2300); TD.sobre(false); celebrar(a); }
+async function entregar(de, a) { if (!PL[de] || !PL[a]) return; subir(de); await espera(1500); TD.sobre(true); await espera(500); subir(a); await espera(2300); TD.sobre(false); subir(''); celebrar(a); }
 // ── chat
 const CHIPS = { // [texto, orden, solo rellenar]
  direccion:[['Reparte estas cosas','Reparte esto: ',1,'carmen'],['¿Qué hago primero?','¿Qué hago primero hoy y por qué?',0,'marcos'],['Mis encargos','/encargos'],['Mi semana','¿Qué tengo esta semana?',0,'carmen']], atencion:[['Enviar una captura','',2],['Esperan respuesta','',4],['Pegar un mensaje','Contesta a esto: ',1]],
@@ -913,7 +939,7 @@ if (avPuede) {
   if (avLee() && Notification.permission === 'granted') { AV.si = true; verAvisos(); avReg().then(async r => { const s = await r.pushManager.getSubscription(); if (!s || s.endpoint.slice(-40) !== avLee()) await avApunta(r); }).catch(nada); }
 }
 // La app se pone al día sola: si hay una versión nueva y no estás a medias de nada, se recarga
-const VERSION = '36fa5eef26b7', ocupado = () => !!(enCurso || COLA.length || (abierto && Date.now() - ultimoUso < 3e5) || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
+const VERSION = 'cae16d14a1fb', ocupado = () => !!(enCurso || COLA.length || (abierto && Date.now() - ultimoUso < 3e5) || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
 let mirando = 0, hayNueva = '';
 async function miraVersion() {
   if (mirando || document.hidden) return; mirando = 1;
@@ -927,7 +953,7 @@ document.addEventListener('visibilitychange', miraVersion); setInterval(miraVers
 $('uso').append(el('p', 'peq', 'Versión de la app: 2 de enero a las 15:30'));
 
 $('pausa').onclick = async () => { const b = $('pausa'), e = b.lastElementChild; b.disabled = true; e.textContent = '…'; try { const r = await srv('pausarEdificio', !pulso.parada); pulso.parada = r.parada; fallo = ''; } catch (x) { fallo = errF(x); } pintar(); };
-const tapar = si => { $('todo').classList.toggle('oculto', si); $('ocultar').setAttribute('aria-pressed', si); $('ocultar').lastElementChild.textContent = si ? 'Sí' : 'No'; try { localStorage.ucc = si ? '1' : ''; } catch {} };
+const tapar = si => { $('todo').classList.toggle('oculto', si); TD.pintar(); $('ocultar').setAttribute('aria-pressed', si); $('ocultar').lastElementChild.textContent = si ? 'Sí' : 'No'; try { localStorage.ucc = si ? '1' : ''; } catch {} };
 $('ocultar').onclick = () => tapar(!$('todo').classList.contains('oculto')); let guardado = ''; try { guardado = localStorage.ucc; } catch {} tapar(guardado === '1');
 const luzModo = '';
 document.addEventListener('visibilitychange',() => { if (!document.hidden && !demo) latir(); }); matchMedia('(max-width:900px)').addEventListener('change', e => { if (!e.matches && vista === 'edificio') ir('hoy', '', 1); });
@@ -1062,6 +1088,13 @@ for (const s of [-1,1]) for (const z of [-1,1]) fijo(cil(.045,.045,AT-.3,12),M.m
 const cabina = new T.Group(); esc.add(cabina); suelto(caja(1.6,.12,1.7,.04),M.mt,0,.1,0,cabina); suelto(caja(1.6,.12,1.7,.04),M.mt,0,2.75,0,cabina); { const o = suelto(caja(1.2,.04,1.2,.02),M.lam,0,2.67,0,cabina); o.castShadow = false; suelto(caja(1.55,2.6,.05,.02),M.mi,0,1.42,-.82,cabina); }
 const cable = suelto(cil(.02,.02,1,8),M.mt,0,0,.6); cable.castShadow = false; cabina.position.set(0,AT-ALTO,.6);
 const MENS = robot(0,.16,.05,.9,cabina), sobre = new T.Group(); cabina.add(sobre); sobre.position.set(0,1,.62); suelto(caja(.68,.44,.05,.02),M.bl,0,0,0,sobre); { const s = new T.Shape(); s.moveTo(-.33,.21); s.lineTo(0,-.05); s.lineTo(.33,.21); suelto(new T.ShapeGeometry(s),M.ce,0,0,.03,sobre); } sobre.visible = false;
+// la meta: dos guías que se llenan en los pilares del hueco y una marca que no se mueve con la cabina
+const META = new T.Group(); META.visible = false; esc.add(META); const LLENO = [], ZM = FR+.37, SUBE = AT-.3, mLleno = new T.MeshBasicMaterial({color:'#639EC6',toneMapped:false});
+for (const s of [-1,1]) { const g = suelto(caja(.2,SUBE,.04,.015),M.na,s*1.04,SUBE/2,ZM,META), b = suelto(new T.BoxGeometry(.24,1,.05).translate(0,.5,0),mLleno,s*1.04,0,ZM+.02,META); g.castShadow = g.receiveShadow = b.castShadow = b.receiveShadow = false; LLENO.push(b); }
+const MARCA = suelto(caja(2.6,.17,.08,.03),new T.MeshStandardMaterial({color:'#fff',emissive:'#fff',emissiveIntensity:.5,roughness:.4}),0,0,ZM+.05,META); MARCA.castShadow = false;
+const BAND = new T.Group(); BAND.position.set(4.35,AT,-.1); esc.add(BAND); suelto(cil(.05,.05,3.1,12),M.mt,0,1.55,0,BAND); suelto(new T.SphereGeometry(.1,16,12),M.ce,0,3.14,0,BAND);
+const TELA = suelto(new T.PlaneGeometry(2.1,1.15,14,1).translate(1.05,0,0),new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.8,map:lienzo(512,280,(g,w,h) => { g.fillStyle = '#255B7A'; g.fillRect(0,0,w,h); g.fillStyle = '#639EC6'; g.fillRect(0,h-34,w,34); g.fillStyle = '#fff'; g.font = '600 150px Poppins,Figtree,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('UCC',w/2,h/2-10); })}),.05,2.5,0,BAND); TELA.castShadow = false;
+const ondea = s => { const p = TELA.geometry.attributes.position; for (let i=0;i<p.count;i++) { const x = p.getX(i); p.setZ(i,Math.sin(x*2.6-s*3.2)*.1*Math.min(1,x)); } p.needsUpdate = true; }; ondea(.6);
 // azotea
 fijo(caja(18.1,.5,.25,.05),M.bl,0,AT+.25,FR+.2); fijo(caja(18.1,.5,.25,.05),M.bl,0,AT+.25,-FR-.1); for (const s of [-1,1]) fijo(caja(.25,.5,FON+.5,.05),M.bl,s*8.95,AT+.25,.05);
 fijo(caja(2.6,1.1,1.8,.08),M.yeso,-6.4,AT+.6,-.9); for (let i=0;i<5;i++) fijo(caja(2.2,.06,.05,.01),M.mt,-6.4,AT+.3+i*.17,.03); for (let i=0;i<3;i++) { fijo(caja(1.7,.06,1.5,.02),M.vi,3.4+i*1.9,AT+.75,-.9,.45); fijo(cil(.03,.03,.7,8),M.mt,3.4+i*1.9,AT+.35,-1.3); }
@@ -1129,7 +1162,7 @@ let dx = 0, dy = 0; const rayo = new T.Raycaster(); ren.domElement.addEventListe
 function medir() { const e = $('escena'), antes0 = !ancho; ancho = e.clientWidth; alto = e.clientHeight; if (!ancho || !alto) { ancho = 0; return; } ren.setPixelRatio(dpr); ren.setSize(ancho,alto,false); puesto = -1; cam.clearViewOffset(); cam.aspect = ancho/alto; cam.updateProjectionMatrix(); const a = cerca ? hacia(sel) : general(); if (primera || antes0) { const g = general(); if (!cerca) { g.p.multiplyScalar(primera?1.3:1.1); g.p.y += primera?5:1; } poner(g); volar(a,primera?2300:1500); primera = false; } else if (vuelo) Object.assign(vuelo,a,{h:a.h||0}); else poner(a); if (cuadros > 2) { mira(); ren.render(esc,cam); } }
 function mira() { if (puesto === corre) return; puesto = corre; if (corre > .01) cam.setViewOffset(ancho,alto,0,corre,ancho,alto); else cam.clearViewOffset(); }
 // ───────── bucle
-let cabY = AT-ALTO, t0 = performance.now(), lento = 0, cuadros = 0; const v = V(0,0,0), suave = (a,b,q) => a+(b-a)*q;
+let viaje = '', lleva = -1; const nivel = () => { const c = captOk(); return !c || demo || $('todo').classList.contains('oculto') ? -1 : Math.min(1,c.n/c.meta); }; let cabY = 0, t0 = performance.now(), lento = 0, cuadros = 0; const v = V(0,0,0), suave = (a,b,q) => a+(b-a)*q;
 function cuadro3d(t) { requestAnimationFrame(cuadro3d); if (document.hidden || enFoto || !ancho) { t0 = t; return; } const dt = Math.min(.05,(t-t0)/1000); const real = t-t0; t0 = t; const s = t/1000; cuadros++;
  if (cuadros > 30 && real < 500) { lento = lento*.95+real*.05; if (lento > 45 && cuadros > 120 && dpr > minimo) { dpr = Math.max(minimo,dpr-.25); lento = 16; ren.setPixelRatio(dpr); ren.setSize(ancho,alto,false); } }
  if (vuelo) { vuelo.s += cuadros < 5 ? Math.min(.016,dt) : Math.min(.3,real/1000); const q = Math.min(1,vuelo.s/vuelo.ms), e = q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2; cam.position.lerpVectors(vuelo.p0,vuelo.p,e); ctl.target.lerpVectors(vuelo.o0,vuelo.o,e); cam.position.z += Math.sin(e*Math.PI)*vuelo.arco; corre = vuelo.h0+(vuelo.h-vuelo.h0)*e; if (q === 1) vuelo = null; } mira(); if (cuadros === 3) { const c = $('carga'); if (c) { c.style.pointerEvents = 'none'; anima(c,[{opacity:1},{opacity:0}],700,0,{fill:'both'}); setTimeout(() => c.remove(),quieto?0:700); } } ctl.update(dt);
@@ -1144,14 +1177,18 @@ function cuadro3d(t) { requestAnimationFrame(cuadro3d); if (document.hidden || e
  { const a = new Date(), m = a.getMinutes()+a.getSeconds()/60, h = a.getHours()%12+m/60; RELOJ[0].rotation.z = -h*Math.PI/6; RELOJ[1].rotation.z = -m*Math.PI/30; }
  const dest = activo || (cerca || noche ? sel : ''); if (dest) foco.position.set(QUIEN(dest).g.position.x,SALA[dest].cy+2.45,1.1); foco.intensity = suave(foco.intensity,activo?26:dest?(noche?17:7):0,.08);
  if (activo && est[activo] === 'work' && !quieto) { const r = QUIEN(activo).g.position, m = new T.Matrix4(), e = new T.Euler(); chispas.count = 14; for (let i=0;i<14;i++) { const q = (s*.42+i/14)%1; e.set(s+i,s*1.3+i,0); m.compose(v.set(r.x+.7+Math.sin(i*2.4+s)*.75,SALA[activo].cy+1.6+q*1.35,.6+Math.cos(i*1.7)*.4),new T.Quaternion().setFromEuler(e),V(1,1,1).multiplyScalar(Math.sin(q*Math.PI))); chispas.setMatrixAt(i,m); } chispas.instanceMatrix.needsUpdate = true; } else chispas.count = 0;
- const d = cabY-cabina.position.y; if (Math.abs(d) > .002) { cabina.position.y += quieto ? d : Math.sign(d)*Math.min(Math.abs(d),dt*Math.min(11,1.2+Math.abs(d)*2.6)); sombras = Math.max(sombras,2); } MENS.br.forEach(b => b.rotation.x = suave(b.rotation.x,sobre.visible?-1.15:-.15,.12));
+ { const n = nivel(), va = viaje || activo; cabY = va ? SALA[va].cy : Math.max(0,n)*(AT-ALTO); META.visible = n >= 0;
+  if (n >= 0) { if (lleva < 0) lleva = quieto ? n : 0; lleva = quieto || Math.abs(n-lleva) < .001 ? n : suave(lleva,n,Math.min(1,dt*2.4)); const y = lleva*SUBE; LLENO.forEach(b => { b.visible = y > .02; b.scale.y = Math.max(y,.02); }); MARCA.position.y = Math.max(.1,y); } else lleva = -1;
+  if (!quieto && cuadros%2 === 0 && !cerca) ondea(s); }
+ const d = cabY-cabina.position.y; if (Math.abs(d) > .002) { cabina.position.y += quieto ? d : Math.sign(d)*Math.min(Math.abs(d),dt*Math.min(11,1.2+Math.abs(d)*2.6)); if (cuadros%4 === 0 || Math.abs(d) < .06) sombras = Math.max(sombras,1); } MENS.br.forEach(b => b.rotation.x = suave(b.rotation.x,sobre.visible?-1.15:-.15,.12));
  { const h = AT-.35-cabina.position.y-2.8; cable.visible = h > .05; cable.scale.y = Math.max(h,.05); cable.position.y = cabina.position.y+2.8+h/2; }
  if (olas && !quieto) olas.value = s*1.1; if (activo && cuadros%3 === 0) sombras = Math.max(sombras,1); if (sombras > 0) { ren.shadowMap.needsUpdate = true; sombras--; }
  ren.render(esc,cam);
  for (const k in TODAS) { const q = TODAS[k]; v.copy(q.v).project(cam); const x = (v.x*.5+.5)*ancho, y = (-v.y*.5+.5)*alto, ver = v.z < 1 && x > -40 && x < ancho+40 && y > (alto < 340 ? 14 : 74) && y < alto+20 && (q.r ? cerca && q.k === sel && (!vuelo || vuelo.s > vuelo.ms*.62) : !cerca || k === sel); if (q.r) { q.b.classList.toggle('on',EL[q.k] === q.id); q.b.classList.toggle('work',est[q.k] === 'work' && QUIEN(q.k) === q.r); } q.b.classList.toggle('va',ver); if (v.z < 1) q.b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } }
-TD = {subir:k => { cabY = SALA[k].cy; }, acercar, verTodo, cielo, sobre:x => { sobre.visible = x; }, luz:k => ET[k].b.classList.toggle('work',!!est[k]),
- pintar() { for (const k in ET) { const s = ET[k].b, d = D?.plantas[k]; s.classList.toggle('on', k === sel && cerca); s.classList.toggle('nuevo', NU.has(k)); ET[k].i.textContent = ''; s.setAttribute('aria-label', PL[k][0] + (d && d.n !== null && !demo ? `: ${d.n} ${d.que[d.n === 1 ? 0 : 1]}` : '')); } }};
+const CAP = document.createElement('button'); CAP.id = 'capt'; CAP.type = 'button'; CAP.onclick = verCapt; $('et').append(CAP); TODAS.capt = {b:CAP,v:V(6.9,AT+.75,FR)};
+TD = {subir:k => { viaje = k; }, acercar, verTodo, cielo, sobre:x => { sobre.visible = x; }, luz:k => ET[k].b.classList.toggle('work',!!est[k]),
+ pintar() { { const c = captOk(), t = c ? captTx(c) : D && !('capt' in D) ? 'Captaciones' : D ? 'Captaciones: sin datos' : ''; CAP.hidden = !t || !!demo; if (CAP.dataset.t !== t) { CAP.dataset.t = t; const i = document.createElement('span'); i.className = 'priv'; i.textContent = t; CAP.replaceChildren(i); } CAP.setAttribute('aria-label', (c && !$('todo').classList.contains('oculto') ? t + ' en ' + c.ano : 'Captaciones') + '. Ver y añadir'); } for (const k in ET) { const s = ET[k].b, d = D?.plantas[k]; s.classList.toggle('on', k === sel && cerca); s.classList.toggle('nuevo', NU.has(k)); ET[k].i.textContent = ''; s.setAttribute('aria-label', PL[k][0] + (d && d.n !== null && !demo ? `: ${d.n} ${d.que[d.n === 1 ? 0 : 1]}` : '')); } }};
 for (const k in ET) mantener(ET[k].b, () => gesChat(k).menu(), null);
-new ResizeObserver(medir).observe($('escena')); cerca = vista === 'depto'; medir(); cielo(); TD.subir(pulso?.trabaja || sel); cabina.position.y = cabY; for (const k in PL) TD.luz(k); TD.pintar(); window.listo3d = true; window.__e = {ren,esc,cam}; requestAnimationFrame(cuadro3d);
+new ResizeObserver(medir).observe($('escena')); cerca = vista === 'depto'; medir(); cielo(); cabina.position.y = pulso?.trabaja ? SALA[pulso.trabaja].cy : 0; for (const k in PL) TD.luz(k); TD.pintar(); window.listo3d = true; window.__e = {ren,esc,cam}; requestAnimationFrame(cuadro3d);
 } catch (e) { console.error(e); window.plano(); }
 </script></body></html>

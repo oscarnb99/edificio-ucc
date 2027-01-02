@@ -508,7 +508,7 @@ function pintaCuentas(d) {
 function pintaCirc(I) {
   const c = el('div', 'panC'), di = el('p', 'peq'), manda = async t => { c.querySelectorAll('button').forEach(b => b.disabled = true); di.textContent = t ? 'Conectando…' : 'Desconectando…'; try { const r = await srv('conectarCirculo', t); chiva(r.nota); if (D) D.leido = 0; await cargaFich(F.k); } catch (e) { di.textContent = errF(e); } finally { c.querySelectorAll('button').forEach(b => b.disabled = false); } }; di.setAttribute('role', 'status');
   if (I.si) { const b = el('button', 'sec', 'Desconectar'); b.onclick = () => seguro('¿Quitar a Alba el acceso al Círculo? Se borra la clave guardada aquí.', 'Sí, quitar', () => manda('')); c.append(el('p', '', I.error ? 'Conectada, pero con un problema: ' + I.error : 'Alba ve el Círculo en directo. Solo lee, no cambia nada.'), di, el('div', 'bs', '', b)); return c; }
-  const i = el('input'), b = el('button', 'pri', 'Conectar'); i.type = 'password'; i.autocomplete = 'off'; i.placeholder = 'Pega aquí la clave'; i.setAttribute('aria-label', 'Clave del Círculo'); b.onclick = () => i.value.trim() ? manda(i.value.trim()).then(() => i.value = '') : i.focus();
+  const i = el('input'), b = el('button', 'pri', 'Conectar'); i.type = 'password'; i.autocomplete = 'new-password'; i.name = 'clave-circulo'; i.onfocus = () => i.select(); i.placeholder = 'Pega aquí la clave'; i.setAttribute('aria-label', 'Clave del Círculo'); b.onclick = () => i.value.trim() ? manda(i.value.trim()).then(() => i.value = '') : i.focus();
   c.append(el('h3', '', 'Conectar a Alba con el Círculo'), el('p', '', 'Abre «oficina-clave.php» con el Bloc de notas, copia el texto largo que va entre comillas y pégalo aquí. No lo mandes por ningún chat.'), i, di, el('div', 'bs', '', b)); return c;
 }
 // Inmovilla: el token lo escribe Óscar; va directo a su oficina y no se vuelve a ver
@@ -913,7 +913,7 @@ if (avPuede) {
   if (avLee() && Notification.permission === 'granted') { AV.si = true; verAvisos(); avReg().then(async r => { const s = await r.pushManager.getSubscription(); if (!s || s.endpoint.slice(-40) !== avLee()) await avApunta(r); }).catch(nada); }
 }
 // La app se pone al día sola: si hay una versión nueva y no estás a medias de nada, se recarga
-const VERSION = 'f1616e504e87', ocupado = () => !!(enCurso || COLA.length || (abierto && Date.now() - ultimoUso < 3e5) || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
+const VERSION = '8500fb80201f', ocupado = () => !!(enCurso || COLA.length || (abierto && Date.now() - ultimoUso < 3e5) || esperaFoto || G || SV || FT.b || $('txt').value.trim() || document.activeElement?.matches?.('input,textarea') && document.activeElement.value);
 let mirando = 0, hayNueva = '';
 async function miraVersion() {
   if (mirando || document.hidden) return; mirando = 1;
@@ -924,7 +924,7 @@ async function miraVersion() {
   } catch {} mirando = 0;
 }
 document.addEventListener('visibilitychange', miraVersion); setInterval(miraVersion, 120000); setTimeout(miraVersion, 1500);
-$('uso').append(el('p', 'peq', 'Versión de la app: 2 de enero a las 15:05'));
+$('uso').append(el('p', 'peq', 'Versión de la app: 2 de enero a las 15:11'));
 
 $('pausa').onclick = async () => { const b = $('pausa'), e = b.lastElementChild; b.disabled = true; e.textContent = '…'; try { const r = await srv('pausarEdificio', !pulso.parada); pulso.parada = r.parada; fallo = ''; } catch (x) { fallo = errF(x); } pintar(); };
 const tapar = si => { $('todo').classList.toggle('oculto', si); $('ocultar').setAttribute('aria-pressed', si); $('ocultar').lastElementChild.textContent = si ? 'Sí' : 'No'; try { localStorage.ucc = si ? '1' : ''; } catch {} };
